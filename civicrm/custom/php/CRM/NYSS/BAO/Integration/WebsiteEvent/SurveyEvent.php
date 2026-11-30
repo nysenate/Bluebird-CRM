@@ -6,6 +6,27 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEvent extends CRM_NYSS_BAO_Int
 
   const ACTION_WEBFORM = 'webform';
 
+  /**
+   * The intended meaning of "target_only" is to specify when a form submission
+   * should only be delivered to the target district (as opposed to the user district).
+   * For example, the "Senator Contact" form is always expected to go to the Senator that
+   * you're trying to contact (the target district) -- even when they're not "your" Senator.
+   *
+   * In the past, the default behavior was to ensure that everything goes to the
+   * user's Senator. But there is a new requirement to  capture anonymous contact form
+   * data (Contact MY Senator form) (See NYSS #18128).
+   * Now that we're importing contact form events along with questionnaire / surveys,
+   * the rules are changing and we need to enforce a "target only" restriction
+   * on this contact form to specify that it should be imported into the target district.
+   *
+   * But, for the time being this flag can also be used to differentiate between the
+   * "Contact Your Senator" form and questionnaires/surveys.
+   *
+   * NYSS #18128
+   */
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  const TARGET_ONLY_KEY = 'target_only';
+
   public function __construct(CRM_NYSS_BAO_Integration_WebsiteEventData $event_data) {
 
     parent::__construct($event_data);
@@ -93,6 +114,55 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEvent extends CRM_NYSS_BAO_Int
   public function getFormTitle(): ?string {
     $event_info = $this->getEventInfo();
     return $event_info->form_title ?? NULL;
+  }
+
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  public function isTargetOnly(): bool {
+    $event_info = $this->getEventInfo();
+    return filter_var($event_info->{self::TARGET_ONLY_KEY} ?? FALSE, FILTER_VALIDATE_BOOLEAN);
+  }
+
+  /**
+   * Checks if the event is deliverable to the current Bluebird instance ($target_shortname).
+   *
+   * See inline comments for logic. But, one thing that's worth explaining is that
+   * that Senate offices can opt in to receiving anonymous submissions from the
+   * "Contact Your Senator" website form. (website.allow_anonymous setting)
+   *
+   * For now, we can assume that if target_only is set, then the webform submission
+   * is coming from the Contact Your Senator form. That could change in the future.
+   *
+   * NYSS #18128
+   */
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  public function isDeliverable(string $target_shortname): bool {
+    $data = $this->getEventData();
+    $target_district = $data->getTargetDistrict();
+
+    // Make sure that there's agreement between the event target and the specified target
+    if ($target_shortname !== $target_district->getShortname()) {
+        return FALSE;
+    }
+
+    if ($this->isTargetOnly()) {
+        // for "target only" submissions check if the submission is anonymous
+        // and only deliver if the instance accepts anonymous submissions
+        if ($data->isAnonymous() && $target_district->getAllowsAnonymous()) {
+            return TRUE;
+        // if it's not anonymous (there's a web user id), ok to deliver as is
+        } else if (! $data->isAnonymous()) {
+            return TRUE;
+        } else {
+            return FALSE;
+        }
+    } else {
+        // otherwise, only import known website user data into their own district's instance.
+        if (!$data->isAnonymous() && $data->getUserShortname() === $target_shortname) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+    //return !$data->isAnonymous() || $target_district->getAllowsAnonymous();
   }
 
   /**

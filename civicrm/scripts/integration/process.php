@@ -93,19 +93,35 @@ class CRM_Integration_Process {
     //  $addSql = "AND event_action = " . WebsiteEvent::EVENT_ACTION_QUESTIONNAIRE_RESPONSE;
     //}
 
+    // Does this instance accept anonymous website form submissions? Only the
+    // [instance:NAME] section counts ([globals] is ignored), so use the full
+    // config rather than $bbcfg, which is merged with globals.
+    $instance_allows_anonymous = in_array($this->optlist['site'],
+      CRM_NYSS_WebIntegration_Accumulator_Utils::allowsAnonymous(get_bluebird_config()), TRUE);
+    bbscript_log(LL::INFO, 'Instance accepts anonymous webform submissions: ' . ($instance_allows_anonymous ? 'yes' : 'no'));
+
     //get all accumulator records for instance (target)
+    // Poll/webform events (contact forms and questionnaires) are always
+    // fetched, including anonymous ones and user/target mismatches; the webform
+    // routing rules in SurveyEvent::isDeliverable() decide which are processed.
     $sql = "
         SELECT *
         FROM {$this->intDB}.accumulator
         WHERE target_shortname = '{$this->optlist['site']}'
-          AND user_id IS NOT NULL AND user_id != 0
-          AND (target_shortname = user_shortname
-               OR
-                  ( event_type = '" . WebsiteEventFactory::EVENT_TYPE_ACCOUNT . "'
-                    AND event_action = '". WebsiteEventFactory::EVENT_ACTION_EDITED ."'
-                    AND target_district != user_district
-                  )
-               )
+          AND ( ( user_id IS NOT NULL AND user_id != 0
+                  AND (target_shortname = user_shortname
+                       OR
+                          ( event_type = '" . WebsiteEventFactory::EVENT_TYPE_ACCOUNT . "'
+                            AND event_action = '". WebsiteEventFactory::EVENT_ACTION_EDITED ."'
+                            AND target_district != user_district
+                          )
+                       )
+                )
+                OR
+                ( event_type = '" . WebsiteEventFactory::EVENT_TYPE_POLL . "'
+                  AND event_action = '" . WebsiteEventFactory::EVENT_ACTION_WEBFORM . "'
+                )
+              )
           $typeSql
           $addSql
           ORDER BY id ASC
@@ -119,6 +135,7 @@ class CRM_Integration_Process {
       'unprocessed' => [],
       'error' => [],
       'dryrun_skips' => [],
+      'dropped' => [],
     ];
 
     while ($row->fetch()) {
@@ -126,6 +143,8 @@ class CRM_Integration_Process {
 
       // instantiate / hydrate WebsiteEventData class
       $event_data = new CRM_NYSS_BAO_Integration_WebsiteEventData($row);
+      // every row targets this instance (see the WHERE clause above)
+      $event_data->getTargetDistrict()->setAllowsAnonymous($instance_allows_anonymous);
       bbscript_log(LL::TRACE, 'Event Data being used:', $event_data);
 
       // Only continue if event type is implemented/supported. See WebsiteEvent::isSupported()
@@ -161,6 +180,15 @@ class CRM_Integration_Process {
         CRM_NYSS_Errorhandler_BAO::notifyEmail('Website Event Processing Error:' . var_export($row, true), 'Website Event Processing Error');
 
         continue; // Move to the next record / event
+      }
+
+      // Webform routing rules (see SurveyEvent::isDeliverable()). Archive dropped
+      // events so they aren't fetched again on every run.
+      if (!$web_event->isDeliverable($this->optlist['site'])) {
+        bbscript_log(LL::INFO, "Dropping event {$row->id}: not deliverable to {$this->optlist['site']} (user/target mismatch or anonymous not allowed)");
+        $stats['dropped'][] = $row->id;
+        $this->archiveSuccess($row, $web_event, 'Not deliverable: webform routing rules');
+        continue;
       }
 
       /*
@@ -201,6 +229,9 @@ class CRM_Integration_Process {
         $cid = CRM_NYSS_BAO_Integration_Website::getContactId($event_data->getWebUserId());
       } else {
         // No Web User ID, then don't process row
+        // (anonymous submissions: contact matching/creation not implemented yet, NYSS #18128)
+        bbscript_log(LL::NOTICE, "Skipping event {$row->id}: no web user id (anonymous contact creation not implemented)");
+        $stats['unprocessed'][] = $row->id;
         continue;
       }
 
@@ -221,7 +252,7 @@ class CRM_Integration_Process {
           $contactParams['dryrun'] = $this->dry; // pass dryrun through to avoid writes in business logic layer
           $cid = CRM_NYSS_BAO_Integration_Website::matchContact($contactParams);
           unset($contactParams['dryrun']); // we don't need it anymore
-          bbscript_log(LL::DEBUG, "matched contact $cid");
+          bbscript_log(LL::DEBUG, $cid ? "matched or created contact $cid" : 'no contact matched');
         }
         catch (Exception $e) {
           bbscript_log(LL::TRACE, 'Stack Trace:', $e->getTraceAsString());
@@ -422,6 +453,7 @@ class CRM_Integration_Process {
       'unprocessed' => count($stats['unprocessed']),
       'dryrun_skips' => count($stats['dryrun_skips']),
       'error' => count($stats['error']),
+      'dropped' => count($stats['dropped']),
     ];
 
     bbscript_log(LL::NOTICE, "Processing stats:", $counts);
@@ -432,6 +464,7 @@ class CRM_Integration_Process {
       bbscript_log(LL::NOTICE, "Unprocessed:", $stats['unprocessed']);
       bbscript_log(LL::NOTICE, "Dry Run Skips:", $stats['dryrun_skips']);
       bbscript_log(LL::NOTICE, "Errors:", $stats['error']);
+      bbscript_log(LL::NOTICE, "Dropped:", $stats['dropped']);
     }
   }//run
 

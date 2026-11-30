@@ -74,6 +74,41 @@ class CRM_NYSS_WebIntegration_Upgrader extends CRM_Extension_Upgrader_Base {
     }
   }
 
+  /**
+   * Upgrade from version 1.1 to 1.2
+   *
+   * Website form IDs are no longer numeric (e.g. "senator_contact_webform"),
+   * so Website_Survey.Survey_ID changes from Int to String. Updating through
+   * the API lets core ALTER the value table, the log table, and the triggers.
+   * Existing numeric IDs are kept as strings.
+   */
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  public function upgrade_1002() {
+    $this->ctx->log->info('Applying upgrade step 1002 in CRM_NYSS_WebIntegration_Upgrader');
+
+    $field = \Civi\Api4\CustomField::get(FALSE)
+      ->addSelect('id', 'data_type')
+      ->addWhere('custom_group_id.name', '=', 'Website_Survey')
+      ->addWhere('name', '=', 'Survey_ID')
+      ->execute()
+      ->single();
+
+    if ($field['data_type'] === 'String') {
+      $this->ctx->log->info('Website_Survey.Survey_ID is already a String field; nothing to do');
+      return TRUE;
+    }
+
+    \Civi\Api4\CustomField::update(FALSE)
+      ->addWhere('id', '=', $field['id'])
+      ->addValue('data_type', 'String')
+      ->addValue('html_type', 'Text')
+      ->addValue('text_length', 255)
+      ->execute()
+      ->single();
+
+    return TRUE;
+  }
+
 
   /**
    * Example: Run an external SQL script when the module is uninstalled.

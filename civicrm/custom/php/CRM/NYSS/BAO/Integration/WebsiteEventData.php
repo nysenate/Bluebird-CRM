@@ -6,7 +6,7 @@ class CRM_NYSS_BAO_Integration_WebsiteEventData {
 
   /**
    * Identifies the user's district. includes district ID and
-   * shortname (senator's last name).
+   * shortname (typically the senator's last name).
    *
    * @var \CRM_NYSS_BAO_Integration_SenateDistrict
    */
@@ -14,8 +14,8 @@ class CRM_NYSS_BAO_Integration_WebsiteEventData {
 
   /**
    * Identifies the target district, which is the district that should receive
-   * the event type. This is typically the same as $user_district, but not
-   * necessarily. It includes district ID and shortname (senator's last name).
+   * the event type. This is often the same as $user_district, but not
+   * necessarily. It includes district ID and shortname.
    *
    * @var \CRM_NYSS_BAO_Integration_SenateDistrict
    */
@@ -67,7 +67,16 @@ class CRM_NYSS_BAO_Integration_WebsiteEventData {
    */
   protected DateTime $created_at;
 
+  /**
+   * @var int Website user ID from the accumulator's user_id column. 0 for
+   * anonymous submissions.
+   */
+  protected int $user_id = 0;
+
   public function __construct(CRM_Core_DAO $data) {
+    // user_id (NULL or 0 for anonymous submissions)
+    $this->user_id = (int) ($data->user_id ?? 0);
+
     // event_type
     if (!empty($data->event_type)) {
       $this->event_type = $data->event_type;
@@ -253,6 +262,14 @@ class CRM_NYSS_BAO_Integration_WebsiteEventData {
     return $this->user_info->id;
   }
 
+  /**
+   * Anonymous website submissions have no user_id (NULL or 0)
+   */
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  public function isAnonymous(): bool {
+    return empty($this->user_id);
+  }
+
   public function getFirstName(): ?string {
     return $this->user_info->first_name;
   }
@@ -363,6 +380,14 @@ class CRM_NYSS_BAO_Integration_WebsiteEventData {
 
   public function getUserDistrict(): CRM_NYSS_BAO_Integration_SenateDistrict {
     return $this->user_district;
+  }
+
+  /**
+   * The user's senator shortname, or '' when there is no user district
+   * (anonymous submissions).
+   */
+  public function getUserShortname(): string {
+    return isset($this->user_district) ? $this->user_district->getShortname() : '';
   }
 
   public function getTargetDistrict(): CRM_NYSS_BAO_Integration_SenateDistrict {
