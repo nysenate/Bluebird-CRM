@@ -5,6 +5,8 @@
 # - NYSS #18128 - gov.nysenate.webintegration upgrade 1002: change
 #   Website_Survey.Survey_ID from Int to String, since website form IDs are
 #   no longer numeric (e.g. "senator_contact_webform")
+# - NYSS #18128 - gov.nysenate.webintegration managed Contact Source options
+#   "Website Account" (adopted as-is) and "Website (Anonymous)"
 # - NYSS #17730 - gov.nysenate.contact upgrade 1600: relabel nick_name as
 #   "Preferred Name" in the Contact_Summary_Individual profile
 #
@@ -42,6 +44,10 @@ $clearCache $instance
 ## run extension upgrades -- NYSS #18128 (webintegration 1002), #17730 (contact 1600)
 echo "$prog: running extension db upgrades"
 $cv $instance upgrade:db --mode=ext -n
+
+## create/adopt the managed Contact Source options -- NYSS #18128
+echo "$prog: reconciling gov.nysenate.webintegration managed entities"
+$cv $instance api4 Managed.reconcile '{"modules":["gov.nysenate.webintegration"]}'
 
 ## verify that Survey_ID is now a String field -- NYSS #18128
 echo "$prog: verifying Website_Survey.Survey_ID data type"

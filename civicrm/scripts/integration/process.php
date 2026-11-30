@@ -222,27 +222,37 @@ class CRM_Integration_Process {
       // }
 
 
+      // identifies the submitter in log and error messages
+      $submitter = $event_data->isAnonymous()
+        ? "anonymous event {$row->id}"
+        : 'web_user_id=' . $event_data->getWebUserId();
+
       //check contact/user
       $cid = NULL;
       if (!empty($event_data->getWebUserId())) {
         bbscript_log(LL::TRACE, 'calling getContactId(' . $event_data->getWebUserId() . ')');
         $cid = CRM_NYSS_BAO_Integration_Website::getContactId($event_data->getWebUserId());
-      } else {
-        // No Web User ID, then don't process row
-        // (anonymous submissions: contact matching/creation not implemented yet, NYSS #18128)
-        bbscript_log(LL::NOTICE, "Skipping event {$row->id}: no web user id (anonymous contact creation not implemented)");
+      }
+      elseif (!$event_data->isAnonymous()) {
+        // No Web User ID and also not anonymous, then don't process row
+        bbscript_log(LL::NOTICE, "Skipping event {$row->id}: no web user id");
         $stats['unprocessed'][] = $row->id;
         continue;
       }
 
-      // Did not find user based on web user id. Try to match by name / contact info
+      // Did not find user based on web user id (including anonymous submissions). Try to match by name / contact info
       if (!$cid) {
-        bbscript_log(LL::DEBUG, 'Contact with web_user_id=' . $event_data->getWebUserId() . ' was not found; attempting match');
+        bbscript_log(LL::DEBUG, "Contact for $submitter was not found; attempting match");
 
         $contactParams = $event_data->getContactParams();
 
         if (empty($contactParams)) {
           bbscript_log(LL::DEBUG, 'Unable to create user; not enough data provided.', $row);
+          $stats['error'][] = [
+            'is_error' => 1,
+            'error_message' => "Unable to create user for $submitter; not enough data provided.",
+            'params' => $event_data->getEventInfo(),
+          ];
           $this->archiveError($row, $web_event, "unmatched / uncreated contact");
           continue;
         }
@@ -257,11 +267,11 @@ class CRM_Integration_Process {
         catch (Exception $e) {
           bbscript_log(LL::TRACE, 'Stack Trace:', $e->getTraceAsString());
           bbscript_log(LL::DEBUG, 'Exception: ' . $e->getMessage());
-          bbscript_log(LL::NOTICE, 'Failed to match or create contact for ' . $event_data->getWebUserId() . ':', $e->getMessage());
+          bbscript_log(LL::NOTICE, "Failed to match or create contact for $submitter:", $e->getMessage());
 
           $stats['error'][] = [
             'is_error' => 1,
-            'error_message' => 'Failed to match or create contact for ' . $event_data->getWebUserId() . ': ' . $e->getMessage(),
+            'error_message' => "Failed to match or create contact for $submitter: " . $e->getMessage(),
             'params' => $contactParams,
           ];
 
@@ -279,7 +289,7 @@ class CRM_Integration_Process {
           // In dryrun mode, matchContact() skips createContact() and returns NULL for
           // rows that would otherwise create a new contact. Report accurately instead
           // of flagging as an error.
-          bbscript_log(LL::NOTICE, 'Dryrun: would create new contact for web_user_id=' . $event_data->getWebUserId());
+          bbscript_log(LL::NOTICE, "Dryrun: would create new contact for $submitter");
           $stats['dryrun_skips'][] = $row->id;
           continue;
         }
@@ -296,11 +306,14 @@ class CRM_Integration_Process {
         continue;
       }
 
-      // create email address if it doesn't already exist
+      // create email address if it doesn't already exist. createContactEmail()
+      // requires a string, and the TypeError from a NULL email isn't caught below.
       try {
-        $this->doOrDry(function() use ($cid, $event_data) {
-          CRM_NYSS_BAO_Integration_Website::createContactEmail($cid, $event_data->getEmail());
-        }, "CRM_NYSS_BAO_Integration_Website::updateEmail");
+        if (!empty($event_data->getEmail())) {
+          $this->doOrDry(function() use ($cid, $event_data) {
+            CRM_NYSS_BAO_Integration_Website::createContactEmail($cid, $event_data->getEmail());
+          }, "CRM_NYSS_BAO_Integration_Website::updateEsmail");
+        }
       }
       catch (Exception $e) {
         bbscript_log(LL::WARN, "An unexpected error occurred while updating ");
