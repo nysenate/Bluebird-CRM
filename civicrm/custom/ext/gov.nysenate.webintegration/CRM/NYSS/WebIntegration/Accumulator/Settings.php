@@ -12,11 +12,25 @@ class CRM_NYSS_WebIntegration_Accumulator_Settings
     {
     }
 
+    /**
+     * Loads max_eventid and last_update. Both rows must exist: the save
+     * methods only UPDATE them, so a missing row would never be written and
+     * every import would start over from event 0.
+     *
+     * @throws RuntimeException if either setting is missing
+     */
     public function load() {
         $stmt = $this->db->prepare('SELECT option_name, option_value FROM settings where option_name IN(:1,:2)');
         $stmt->execute([':1' => self::SETTING_MAX_EVENT_ID, ':2' => self::SETTING_LAST_UPDATE]);
         $this->settings = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
         $stmt->closeCursor();
+
+        // enforce the existence of max_eventid and last_update.
+        if (!array_key_exists(self::SETTING_MAX_EVENT_ID, $this->settings)
+            || !array_key_exists(self::SETTING_LAST_UPDATE, $this->settings)) {
+            throw new RuntimeException('The local settings table must contain both '
+                . self::SETTING_MAX_EVENT_ID . ' and ' . self::SETTING_LAST_UPDATE);
+        }
         return $this->settings;
     }
 

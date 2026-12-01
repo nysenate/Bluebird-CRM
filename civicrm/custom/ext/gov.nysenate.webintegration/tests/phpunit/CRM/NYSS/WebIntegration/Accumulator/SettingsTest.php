@@ -63,14 +63,25 @@ class CRM_NYSS_WebIntegration_Accumulator_SettingsTest extends \PHPUnit\Framewor
     $this->assertArrayNotHasKey('something_else', $settings->getSettings());
   }
 
-  public function testMissingMaxEventIdDefaultsToZero(): void {
-    $this->db->exec("DELETE FROM settings WHERE option_name = 'max_eventid'");
+  /**
+   * @dataProvider missingSettingsProvider
+   */
+  public function testMissingSettingThrows(array $deleted): void {
+    foreach ($deleted as $name) {
+      $this->db->exec("DELETE FROM settings WHERE option_name = '$name'");
+    }
 
-    $settings = new Settings($this->db);
-    $settings->load();
+    $this->expectException(RuntimeException::class);
+    $this->expectExceptionMessage('The local settings table must contain both max_eventid and last_update');
+    (new Settings($this->db))->load();
+  }
 
-    $this->assertSame(0, $settings->getMaxEventId());
-    $this->assertSame(self::SEEDED_LAST_UPDATE, $settings->getLastUpdate());
+  public static function missingSettingsProvider(): array {
+    return [
+      'max_eventid missing' => [['max_eventid']],
+      'last_update missing' => [['last_update']],
+      'both missing' => [['max_eventid', 'last_update']],
+    ];
   }
 
   public function testSaveMaxEventIdWritesOnlyMaxEventId(): void {
