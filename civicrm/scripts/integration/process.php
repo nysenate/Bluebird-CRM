@@ -103,7 +103,7 @@ class CRM_Integration_Process {
     //get all accumulator records for instance (target)
     // Poll/webform events (contact forms and questionnaires) are always
     // fetched, including anonymous ones and user/target mismatches; the webform
-    // routing rules in SurveyEvent::isDeliverable() decide which are processed.
+    // routing rules in WebFormEvent::isDeliverable() decide which are processed.
     $sql = "
         SELECT *
         FROM {$this->intDB}.accumulator
@@ -182,7 +182,7 @@ class CRM_Integration_Process {
         continue; // Move to the next record / event
       }
 
-      // Webform routing rules (see SurveyEvent::isDeliverable()). Archive dropped
+      // Webform routing rules (see WebFormEvent::isDeliverable()). Archive dropped
       // events so they aren't fetched again on every run.
       if (!$web_event->isDeliverable($this->optlist['site'])) {
         bbscript_log(LL::INFO, "Dropping event {$row->id}: not deliverable to {$this->optlist['site']} (user/target mismatch or anonymous not allowed)");

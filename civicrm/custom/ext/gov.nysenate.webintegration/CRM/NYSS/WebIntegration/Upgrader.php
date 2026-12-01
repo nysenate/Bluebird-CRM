@@ -109,6 +109,75 @@ class CRM_NYSS_WebIntegration_Upgrader extends CRM_Extension_Upgrader_Base {
     return TRUE;
   }
 
+  /**
+   * Upgrade from version 1.2 to 1.3
+   *
+   * Contact form submissions get their own activity type, "Website Contact
+   * Form" (see CRM_NYSS_BAO_Integration_WebsiteEvent_ContactFormEvent), and
+   * the Website_Survey custom data, which both activity types use, gets
+   * generic "Website Form" / "Web Form ..." labels. Machine names, tables and
+   * columns are unchanged, and the "Website Survey" activity type keeps its
+   * label (it is used for questionnaires). Safe to run more than once.
+   */
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  public function upgrade_1003() {
+    $this->ctx->log->info('Applying upgrade step 1003 in CRM_NYSS_WebIntegration_Upgrader');
+
+    // 1. "Website Contact Form" activity type (created, or matched by name)
+    $activity_type = \Civi\Api4\OptionValue::save(FALSE)
+      ->setMatch(['option_group_id', 'name'])
+      ->addRecord([
+        'option_group_id:name' => 'activity_type',
+        'name' => 'website_contact_form',
+        'label' => 'Website Contact Form',
+        'description' => 'Contact form messages received through the public website.',
+        'icon' => 'fa-envelope-o',
+        'is_reserved' => TRUE,
+        'is_active' => TRUE,
+      ])
+      ->execute()
+      ->single();
+    $activity_type_value = \Civi\Api4\OptionValue::get(FALSE)
+      ->addSelect('value')
+      ->addWhere('id', '=', $activity_type['id'])
+      ->execute()
+      ->single()['value'];
+
+    // 2. Website_Survey custom group: generic title, and its fields also
+    // apply to the new activity type
+    $group = \Civi\Api4\CustomGroup::get(FALSE)
+      ->addSelect('id', 'extends_entity_column_value')
+      ->addWhere('name', '=', 'Website_Survey')
+      ->execute()
+      ->single();
+    $activity_types = (array) ($group['extends_entity_column_value'] ?? []);
+    if (!in_array((string) $activity_type_value, array_map('strval', $activity_types), TRUE)) {
+      $activity_types[] = $activity_type_value;
+    }
+    \Civi\Api4\CustomGroup::update(FALSE)
+      ->addWhere('id', '=', $group['id'])
+      ->addValue('title', 'Website Form')
+      ->addValue('extends_entity_column_value', array_values($activity_types))
+      ->execute();
+
+    // 3. Field labels
+    $labels = [
+      'Survey_Name' => 'Web Form Name',
+      'Survey_ID' => 'Web Form ID',
+      'survey_data' => 'Web Form Data',
+    ];
+    foreach ($labels as $field_name => $label) {
+      \Civi\Api4\CustomField::update(FALSE)
+        ->addWhere('custom_group_id', '=', $group['id'])
+        ->addWhere('name', '=', $field_name)
+        ->addValue('label', $label)
+        ->execute()
+        ->single();
+    }
+
+    return TRUE;
+  }
+
 
   /**
    * Example: Run an external SQL script when the module is uninstalled.

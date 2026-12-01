@@ -1,13 +1,18 @@
 <?php
 declare(strict_types = 1);
 
+use CRM_NYSS_BAO_Integration_WebsiteEvent_ContactFormEvent as ContactFormEvent;
 use CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEvent as SurveyEvent;
+use CRM_NYSS_BAO_Integration_WebsiteEvent_WebFormEvent as WebFormEvent;
 use CRM_NYSS_BAO_Integration_WebsiteEventData as WebsiteEventData;
+use CRM_NYSS_BAO_Integration_WebsiteEventFactory as WebsiteEventFactory;
 
 /**
- * Pure unit tests (no database) for the webform routing rules in
- * SurveyEvent::isDeliverable() and SurveyEvent::isTargetOnly() (NYSS #18128),
- * plus the WebsiteEventData accessors they rely on.
+ * Pure unit tests (no database) for website webform events (NYSS #18128):
+ * the routing rules in WebFormEvent::isDeliverable() and isTargetOnly(),
+ * WebsiteEventFactory's choice of ContactFormEvent vs SurveyEvent, each
+ * class's activity types, and the WebsiteEventData accessors they rely on.
+ * Events are built through the factory, as process.php does.
  *
  * The routing matrix, for an event that targets "smith":
  * - smith constituent, smith contact form     -> delivered
@@ -193,6 +198,50 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEventTest extends \PHPUnit\Fra
   }
 
   // -------------------------------------------------------------------------
+  // WebsiteEventFactory: ContactFormEvent vs SurveyEvent
+  // -------------------------------------------------------------------------
+
+  /**
+   * target_only webforms are contact forms; everything else is a survey.
+   *
+   * @dataProvider targetOnlyValueProvider
+   */
+  public function testFactoryPicksClassByTargetOnly(mixed $value, bool $is_contact_form): void {
+    $event = $this->makeEvent($this->userColumns('target'), ['form_id' => 'some_form', 'target_only' => $value]);
+
+    $this->assertInstanceOf($is_contact_form ? ContactFormEvent::class : SurveyEvent::class, $event);
+  }
+
+  public function testFactoryPicksSurveyWithoutTargetOnly(): void {
+    $this->assertInstanceOf(SurveyEvent::class, $this->makeEvent($this->userColumns('target'), ['form_id' => 'questionnaire_123']));
+  }
+
+  public function testContactFormActivityTypes(): void {
+    $event = $this->makeEvent($this->userColumns('anonymous'), ['form_id' => 'senator_contact_webform', 'target_only' => TRUE]);
+
+    $this->assertSame('website_contact_form', $event->getActivityTypeName());
+    $this->assertSame('Contact Form', $event->getEventDescription());
+  }
+
+  public function testSurveyActivityTypes(): void {
+    $event = $this->makeEvent($this->userColumns('target'), ['form_id' => 'questionnaire_123']);
+
+    $this->assertSame('Website Survey', $event->getActivityTypeName());
+    $this->assertSame('Survey', $event->getEventDescription());
+  }
+
+  /**
+   * Each event keeps its own activity type, whatever was built after it.
+   */
+  public function testActivityTypeIsPerEvent(): void {
+    $survey = $this->makeEvent($this->userColumns('target'), ['form_id' => 'questionnaire_123']);
+    $contact_form = $this->makeEvent($this->userColumns('target'), ['form_id' => 'senator_contact_webform', 'target_only' => TRUE]);
+
+    $this->assertSame('Website Survey', $survey->getActivityTypeName());
+    $this->assertSame('website_contact_form', $contact_form->getActivityTypeName());
+  }
+
+  // -------------------------------------------------------------------------
   // helpers
   // -------------------------------------------------------------------------
 
@@ -213,13 +262,16 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEventTest extends \PHPUnit\Fra
    * then asks the event whether it is deliverable to $instance_shortname (the
    * instance being processed; the target, smith, unless given).
    */
-  private function isDeliverable(SurveyEvent $event, bool $target_allows_anonymous, string $instance_shortname = self::TARGET): bool {
+  private function isDeliverable(WebFormEvent $event, bool $target_allows_anonymous, string $instance_shortname = self::TARGET): bool {
     $event->getEventData()->getTargetDistrict()->setAllowsAnonymous($target_allows_anonymous);
     return $event->isDeliverable($instance_shortname);
   }
 
-  private function makeEvent(array $columns, array $event_info, ?array $user_info = NULL): SurveyEvent {
-    return new SurveyEvent($this->makeEventData($columns, $event_info, $user_info));
+  /**
+   * Builds the event through WebsiteEventFactory, as process.php does.
+   */
+  private function makeEvent(array $columns, array $event_info, ?array $user_info = NULL): WebFormEvent {
+    return WebsiteEventFactory::create($this->makeEventData($columns, $event_info, $user_info));
   }
 
   /**

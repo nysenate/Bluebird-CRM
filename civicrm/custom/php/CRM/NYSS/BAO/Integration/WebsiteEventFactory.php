@@ -18,6 +18,9 @@ class CRM_NYSS_BAO_Integration_WebsiteEventFactory {
 
   final public const EVENT_TYPE_SURVEY = 'survey';
 
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  final public const EVENT_TYPE_CONTACT_FORM = 'contact_form';
+
   final public const EVENT_ACTION_FOLLOW = 'follow';
 
   final public const EVENT_ACTION_UNFOLLOW = 'unfollow';
@@ -34,7 +37,10 @@ class CRM_NYSS_BAO_Integration_WebsiteEventFactory {
         $type = self::EVENT_TYPE_PETITION;
       }
       elseif ($data->getEventAction() == self::EVENT_ACTION_WEBFORM) {
-        $type = self::EVENT_TYPE_SURVEY;
+        // target_only webforms are contact forms (NYSS #18128)
+        $type = CRM_NYSS_BAO_Integration_WebsiteEvent_WebFormEvent::isTargetOnlyEventInfo($data->getEventInfo())
+          ? self::EVENT_TYPE_CONTACT_FORM
+          : self::EVENT_TYPE_SURVEY;
       }
     }
 
@@ -44,6 +50,7 @@ class CRM_NYSS_BAO_Integration_WebsiteEventFactory {
       self::EVENT_TYPE_ISSUE => 'CRM_NYSS_BAO_Integration_WebsiteEvent_IssueEvent',
       self::EVENT_TYPE_PETITION => 'CRM_NYSS_BAO_Integration_WebsiteEvent_PetitionEvent',
       self::EVENT_TYPE_SURVEY => 'CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEvent',
+      self::EVENT_TYPE_CONTACT_FORM => 'CRM_NYSS_BAO_Integration_WebsiteEvent_ContactFormEvent',
       self::EVENT_TYPE_ACCOUNT => 'CRM_NYSS_BAO_Integration_WebsiteEvent_AccountEvent',
       default => '',
     };
