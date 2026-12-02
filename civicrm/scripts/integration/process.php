@@ -187,7 +187,7 @@ class CRM_Integration_Process {
       if (!$web_event->isDeliverable($this->optlist['site'])) {
         bbscript_log(LL::INFO, "Dropping event {$row->id}: not deliverable to {$this->optlist['site']} (user/target mismatch or anonymous not allowed)");
         $stats['dropped'][] = $row->id;
-        $this->archiveSuccess($row, $web_event, 'Not deliverable: webform routing rules');
+        $this->archive($row, $web_event, 'Not deliverable: webform routing rules', CRM_NYSS_BAO_Integration_Website::ARCHIVE_STATUS_DROPPED);
         continue;
       }
 
@@ -505,25 +505,30 @@ class CRM_Integration_Process {
   }
 
   public function archiveError($row, ?CRM_NYSS_BAO_Integration_WebsiteEventInterface $web_event = null, string $message = ''): void {
-    $this->archive($row, $web_event, $message, FALSE);
+    $this->archive($row, $web_event, $message, CRM_NYSS_BAO_Integration_Website::ARCHIVE_STATUS_ERROR);
   }
 
   public function archiveSuccess($row, ?CRM_NYSS_BAO_Integration_WebsiteEventInterface $web_event = null, string $message = ''): void {
-    $this->archive($row, $web_event, $message);
+    $this->archive($row, $web_event, $message, CRM_NYSS_BAO_Integration_Website::ARCHIVE_STATUS_PROCESSED);
   }
 
-  public function archive($row, ?CRM_NYSS_BAO_Integration_WebsiteEventInterface $web_event = NULL, string $message = '', $success = true): void {
+  /**
+   * @param string $status one of the CRM_NYSS_BAO_Integration_Website::ARCHIVE_STATUS_*
+   *   constants; "error" goes to the archive_error table, others to archive.
+   */
+  public function archive($row, ?CRM_NYSS_BAO_Integration_WebsiteEventInterface $web_event = NULL, string $message = '', string $status = CRM_NYSS_BAO_Integration_Website::ARCHIVE_STATUS_PROCESSED): void {
 
     if (!$this->optlist['archive']) {
       return;
     } // archive flag not set... don't do it
 
+    $success = ($status !== CRM_NYSS_BAO_Integration_Website::ARCHIVE_STATUS_ERROR);
     $table = ($success) ? 'archive' : 'archive_error';
 
     try {
-      bbscript_log(LL::DEBUG, 'Archiving record to '.$table.' table: ' . $message);
-      $this->doOrDry(function() use ($web_event, $row, $success) {
-        CRM_NYSS_BAO_Integration_Website::archiveRecord($this->intDB, $row, $web_event, (isset($web_event)) ? $web_event->getEventInfo() : null, $success);
+      bbscript_log(LL::DEBUG, 'Archiving record to '.$table.' table (' . $status . '): ' . $message);
+      $this->doOrDry(function() use ($web_event, $row, $success, $status, $message) {
+        CRM_NYSS_BAO_Integration_Website::archiveRecord($this->intDB, $row, $web_event, (isset($web_event)) ? $web_event->getEventInfo() : null, $success, $status, $message);
       }, "CRM_NYSS_BAO_Integration_Website::archiveRecord");
     }
     catch (Exception $e) {

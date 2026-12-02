@@ -45,6 +45,19 @@ class CRM_NYSS_BAO_Integration_Website
   ];
 
   /**
+   * Values for the status column of the archive and archive_error tables.
+   * // NYSS #18128
+   */
+  const ARCHIVE_STATUS_PROCESSED = 'processed';
+  const ARCHIVE_STATUS_DROPPED = 'dropped';
+  const ARCHIVE_STATUS_ERROR = 'error';
+
+  /**
+   * Size of the message column of the archive and archive_error tables.
+   */
+  const ARCHIVE_MESSAGE_LENGTH = 255;
+
+  /**
    * @var string[] Contact Source values already looked up, keyed by option
    *   name. See getContactSourceValue().
    */
@@ -1354,8 +1367,12 @@ class CRM_NYSS_BAO_Integration_Website
 
   /*
    * archive the accumulator record and then delete from accumulator
+   *
+   * $status (one of the ARCHIVE_STATUS_* constants) and $message are stored in
+   * the archive table's status and message columns. When $status is NULL,
+   * neither column is written.
    */
-  static function archiveRecord($db, $row, ?CRM_NYSS_BAO_Integration_WebsiteEventInterface $event_type = null, $params = null, $success = true)
+  static function archiveRecord($db, $row, ?CRM_NYSS_BAO_Integration_WebsiteEventInterface $event_type = null, $params = null, $success = true, ?string $status = null, ?string $message = null)
   {
     //CRM_Core_Error::debug_var('archiveRecord $event_type', $event_type);
     //CRM_Core_Error::debug_var('archiveRecord $row', $row);
@@ -1386,6 +1403,10 @@ class CRM_NYSS_BAO_Integration_Website
       }
     }
     $fields[] = 'archive_date';
+    if ($status !== null) {
+      $fields[] = 'status';
+      $fields[] = 'message';
+    }
     $fieldList = implode(', ', $fields);
     //CRM_Core_Error::debug_var('archiveRecord $fields', $fields);
 
@@ -1405,6 +1426,13 @@ class CRM_NYSS_BAO_Integration_Website
 
     //add date stamp
     $data[] = "'" . $date . "'";
+
+    //add status and message
+    if ($status !== null) {
+      $data[] = "'" . CRM_Core_DAO::escapeString($status) . "'";
+      $data[] = ($message === null) ? 'NULL'
+        : "'" . CRM_Core_DAO::escapeString(mb_substr($message, 0, self::ARCHIVE_MESSAGE_LENGTH)) . "'";
+    }
 
     $dataList = implode(",", $data);
     //CRM_Core_Error::debug_var('archiveRecord $data', $data);

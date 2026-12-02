@@ -13,6 +13,9 @@
 #   and also applies to the new activity type
 # - NYSS #17730 - gov.nysenate.contact upgrade 1600: relabel nick_name as
 #   "Preferred Name" in the Contact_Summary_Individual profile
+# - NYSS #18128 - website integration database: add status and message
+#   columns to the archive and archive_error tables (must happen before the
+#   process.php that writes them runs)
 #
 # Project: BluebirdCRM
 # Authors: Nate Frank
@@ -60,6 +63,18 @@ $execSql $instance -q -c "SELECT IF(data_type = 'String', 'Survey_ID Verified', 
 ## verify the Website Contact Form activity type and its custom data -- NYSS #18128
 echo "$prog: verifying the Website Contact Form activity type"
 $execSql $instance -q -c "SELECT IF(COUNT(cg.id) = 1, 'Website Contact Form Verified', 'Website Contact Form Failed: activity type missing or Website_Survey does not extend it') FROM civicrm_option_value ov JOIN civicrm_option_group og ON og.id = ov.option_group_id AND og.name = 'activity_type' LEFT JOIN civicrm_custom_group cg ON cg.name = 'Website_Survey' AND LOCATE(CONCAT(CHAR(1), ov.value, CHAR(1)), cg.extends_entity_column_value) > 0 WHERE ov.name = 'website_contact_form';"
+
+## add status and message columns to the website integration archive tables -- NYSS #18128
+## The integration database is shared by instances, so this runs once per
+## instance; the SQL script only adds columns that are missing.
+web_integration_db=`$readConfig --ig $instance website.local.db.name`
+if [ "$web_integration_db" ]; then
+  echo "$prog: adding status and message columns to the archive tables in $web_integration_db"
+  $execSql -n "$web_integration_db" -q -f $script_dir/sql/18128_archive_status_message.sql
+  $execSql -n "$web_integration_db" -q -c "SELECT IF(COUNT(*) = 4, 'Archive status/message columns Verified', CONCAT('Archive status/message columns Failed: found ', COUNT(*), ' of 4')) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('archive', 'archive_error') AND COLUMN_NAME IN ('status', 'message');"
+else
+  echo "$prog: website.local.db.name is not set for $instance; skipping the archive table update" >&2
+fi
 
 ## clear cache again
 $clearCache $instance
