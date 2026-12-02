@@ -34,6 +34,20 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEventTest extends \PHPUnit\Fra
   private const OTHER_DISTRICT = 2;
 
   /**
+   * The contact form IDs normally come from the webintegration_contact_form_ids
+   * setting, which needs a booted CiviCRM.
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    ContactFormEvent::setContactFormIds(['senator_contact_webform']);
+  }
+
+  protected function tearDown(): void {
+    ContactFormEvent::setContactFormIds(NULL);
+    parent::tearDown();
+  }
+
+  /**
    * One row per cell of the routing matrix (user x form x target_only), each
    * checked with the target instance allowing and not allowing anonymous
    * submissions. Contact forms and questionnaires route the same way.
@@ -230,12 +244,48 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEventTest extends \PHPUnit\Fra
 
   /**
    * Contact forms are identified by an exact form_id match
-   * (ContactFormEvent::CONTACT_FORM_IDS); target_only doesn't affect the class.
+   * (ContactFormEvent::getContactFormIds()); target_only doesn't affect the class.
    *
    * @dataProvider factoryProvider
    */
   public function testFactoryPicksClassByFormId(array $event_info, string $expected_class): void {
     $this->assertInstanceOf($expected_class, $this->makeEvent($this->userColumns('target'), $event_info));
+  }
+
+  /**
+   * Any configured contact form ID is a contact form.
+   */
+  public function testFactoryUsesConfiguredContactFormIds(): void {
+    ContactFormEvent::setContactFormIds(['senator_contact_webform', 'other_contact']);
+
+    $this->assertInstanceOf(ContactFormEvent::class, $this->makeEvent($this->userColumns('target'), ['form_id' => 'other_contact']));
+    $this->assertInstanceOf(ContactFormEvent::class, $this->makeEvent($this->userColumns('target'), ['form_id' => 'senator_contact_webform']));
+    $this->assertInstanceOf(SurveyEvent::class, $this->makeEvent($this->userColumns('target'), ['form_id' => 'questionnaire_123']));
+  }
+
+  /**
+   * With no contact form IDs configured, every webform is a survey.
+   */
+  public function testNoContactFormIdsMakesEverythingASurvey(): void {
+    ContactFormEvent::setContactFormIds([]);
+
+    $this->assertInstanceOf(SurveyEvent::class, $this->makeEvent($this->userColumns('target'), ['form_id' => 'senator_contact_webform', 'target_only' => '1']));
+  }
+
+  public function parseFormIdsProvider(): array {
+    return [
+      'single' => ['senator_contact_webform', ['senator_contact_webform']],
+      'list with spaces and blanks' => [' a, b,,c ', ['a', 'b', 'c']],
+      'empty' => ['', []],
+      'only separators' => [' , ,', []],
+    ];
+  }
+
+  /**
+   * @dataProvider parseFormIdsProvider
+   */
+  public function testParseFormIds(string $value, array $expected): void {
+    $this->assertSame($expected, ContactFormEvent::parseFormIds($value));
   }
 
   /**

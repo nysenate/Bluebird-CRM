@@ -2,7 +2,7 @@
 
 /**
  * A website questionnaire/survey submission: any webform that isn't a contact
- * form (see ContactFormEvent::CONTACT_FORM_IDS). Routing is shared with other
+ * form (see ContactFormEvent::getContactFormIds()). Routing is shared with other
  * webforms (see WebFormEvent::isDeliverable()).
  */
 class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEvent extends CRM_NYSS_BAO_Integration_WebsiteEvent_WebFormEvent {

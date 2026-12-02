@@ -37,18 +37,28 @@ In 2026, the decision was made to allow the import of anonymous contact form dat
 This required some fundamental changes to the way that website webform events were captured in the 
 website accumulator. It also required some logic changes in Bluebird's website integration and import.
 
-### Contact Form vs Questionnaire
+### Contact Forms vs Questionnaires
 
 There is now a differentiation between a "Contact Form" (eg. Contact Senator X's Office) 
-and a questionnaire. In theory, there's not much difference. They're both just webforms. But,
-there are different expectations of how each type of form should be handled.
+and a questionnaire. Technically, they're both just variations of webforms. But,
+Bluebird treats them differently in that:
+1. Contact Forms are tracked in Bluebird with a "Contact Form" activity type
+2. Surveys/Questionnaires continue to use the "Survey" activity type
 
-| | Contact Forms | Questionnaires |
-|---|---|---|
-| Target Only vs User District| Target Only | User District |
-| Allow Anonymous | Yes | No |
+#### How to Differentiate Between Contact Forms and Questionnaires
 
-#### Target Only vs User District
+There is a config setting in bluebird.cfg that designates certain webform IDs as 
+contact forms. If a form ID is in that comma-delimited list, then it gets treated
+as a contact form. If it's not in the list, then it's treated as a survey.
+
+The bluebird.cfg setting is `website.contact_form_ids`.
+
+The default value is `senator_contact_webform`.
+
+See `settings/webintegration.setting.php`
+
+
+### Target Only vs User District
 
 Target Only forms are intended to only be delivered to the target district.
 In the case of _Contact Senator X's Office_ form, Senator X's district is the intended target.
@@ -57,9 +67,6 @@ If a form is not specified as a _Target Only_ form, then submissions to that for
 only shared with the user's district. So, all questionnaire submissions go to the 
 district associated with the user that completed the form, but not to the
 Senate office that created and posted the form.
-
-For Bluebird's purposes, we look at the "target_only" key in the event data to determine if a webform
-event is a contact form or a questionnaire. If "target_only" is true, then it's a contact form.
 
 #### Allow Anonymous
 

@@ -3,7 +3,7 @@
 /**
  * Base class for website webform events (event_type poll, event_action
  * webform). WebsiteEventFactory picks the subclass by form_id:
- * ContactFormEvent for contact forms (ContactFormEvent::CONTACT_FORM_IDS),
+ * ContactFormEvent for contact forms (ContactFormEvent::getContactFormIds()),
  * SurveyEvent otherwise.
  *
  * Each subclass declares:
