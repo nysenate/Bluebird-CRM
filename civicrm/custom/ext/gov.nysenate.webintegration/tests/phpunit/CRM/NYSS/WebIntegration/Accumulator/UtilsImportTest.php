@@ -20,10 +20,17 @@ class CRM_NYSS_WebIntegration_Accumulator_UtilsImportTest extends \PHPUnit\Frame
   private const MAX_EVENT_ID = 100;
 
   /**
-   * created_at for every fixture event, and how it should be stored locally.
+   * created_at for every fixture event (a Unix timestamp on the website), and
+   * how it should be stored locally: Eastern time, not UTC
+   * (2023-11-14 22:13:20 UTC).
    */
   private const CREATED_AT = 1700000000;
-  private const CREATED_AT_STORED = '2023-11-14 22:13:20';
+  private const CREATED_AT_STORED = '2023-11-14 17:13:20';
+
+  /**
+   * The local database's time zone in these tests (Bluebird's).
+   */
+  private const LOCAL_TIME_ZONE = 'America/New_York';
 
   /**
    * Website accumulator events:
@@ -101,18 +108,22 @@ class CRM_NYSS_WebIntegration_Accumulator_UtilsImportTest extends \PHPUnit\Frame
   protected function setUp(): void {
     parent::setUp();
 
+    // The website database has no FROM_UNIXTIME(): created_at must not be
+    // converted there (it runs in UTC).
     $this->website_db = $this->sqlite();
-    // MySQL's FROM_UNIXTIME() uses the session time zone; here it is UTC.
-    $from_unixtime = fn($ts) => ($ts === NULL) ? NULL : gmdate('Y-m-d H:i:s', (int) $ts);
-    if ($this->website_db instanceof \Pdo\Sqlite) {
-      $this->website_db->createFunction('FROM_UNIXTIME', $from_unixtime, 1);
-    }
-    else {
-      $this->website_db->sqliteCreateFunction('FROM_UNIXTIME', $from_unixtime, 1);
-    }
     $this->createWebsiteTables();
 
+    // MySQL's FROM_UNIXTIME() uses the session time zone; locally that's
+    // Bluebird's (Eastern).
     $this->local_db = $this->sqlite();
+    $from_unixtime = fn($ts) => ($ts === NULL) ? NULL
+      : (new DateTime('@' . (int) $ts))->setTimezone(new DateTimeZone(self::LOCAL_TIME_ZONE))->format('Y-m-d H:i:s');
+    if ($this->local_db instanceof \Pdo\Sqlite) {
+      $this->local_db->createFunction('FROM_UNIXTIME', $from_unixtime, 1);
+    }
+    else {
+      $this->local_db->sqliteCreateFunction('FROM_UNIXTIME', $from_unixtime, 1);
+    }
     $this->createLocalAccumulator();
   }
 
@@ -243,10 +254,25 @@ class CRM_NYSS_WebIntegration_Accumulator_UtilsImportTest extends \PHPUnit\Frame
     }
   }
 
-  public function testInsertedCreatedAtIsDatetime(): void {
+  public function testInsertedCreatedAtIsLocalDatetime(): void {
     foreach ($this->runImport(['smith']) as $id => $row) {
       $this->assertSame(self::CREATED_AT_STORED, $row['created_at'], "event $id");
     }
+  }
+
+  /**
+   * The remote query returns created_at as the website's Unix timestamp,
+   * unconverted; the local INSERT converts it.
+   */
+  public function testRemoteQueryReturnsUnixTimestamp(): void {
+    $query = Utils::buildRemoteQuery(self::MAX_EVENT_ID, ['smith']);
+    $stmt = $this->website_db->prepare($query['sql']);
+    $stmt->execute($query['params']);
+
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+      $this->assertEquals(self::CREATED_AT, $row['created_at'], "event {$row['id']}");
+    }
+    $this->assertStringContainsString('FROM_UNIXTIME(:created_at)', Utils::buildInsertQuery());
   }
 
   public function testRemoteColumnsMatchInsertFields(): void {

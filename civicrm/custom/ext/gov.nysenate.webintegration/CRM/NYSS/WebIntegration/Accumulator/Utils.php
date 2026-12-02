@@ -97,7 +97,7 @@ SELECT a.id, a.user_id, a.user_is_verified,
        a.target_shortname, a.target_district,
        a.user_shortname, a.user_district,
        a.event_type, a.event_action, a.event_data,
-       FROM_UNIXTIME(a.created_at) as created_at,
+       a.created_at,
        IFNULL(u.mail,'') as email_address,
        IFNULL(fn.field_first_name_value,'') as first_name,
        IFNULL(ln.field_last_name_value,'') as last_name,
@@ -132,10 +132,16 @@ WEBSITEQUERY;
      * Builds the INSERT statement for the local accumulator table, with one
      * named placeholder per column in ACCUMULATOR_FIELDS.
      */
+    #[CRM_NYSS_Attribute_IssueRef('18128')]
     public static function buildInsertQuery(): string
     {
+        // Convert UTC timestamp to local Bluebird time.
+        $values = array_map(
+            fn($field) => ($field === 'created_at') ? 'FROM_UNIXTIME(:created_at)' : ":{$field}",
+            self::ACCUMULATOR_FIELDS
+        );
         return "INSERT INTO accumulator (`" . implode('`,`', self::ACCUMULATOR_FIELDS) . "`) "
-            . "VALUES (:" . implode(', :', self::ACCUMULATOR_FIELDS) . ")";
+            . "VALUES (" . implode(', ', $values) . ")";
     }
 
     /**
