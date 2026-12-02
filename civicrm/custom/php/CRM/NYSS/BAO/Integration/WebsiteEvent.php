@@ -73,7 +73,7 @@ abstract class CRM_NYSS_BAO_Integration_WebsiteEvent implements CRM_NYSS_BAO_Int
    * process.php's SQL already applies the routing rules for most event
    * types, so the default is TRUE. Subclasses override this when further rules apply.
    */
-  public function isDeliverable(string $target_shortname): bool {
+  public function isDeliverable(string $dest_shortname): bool {
     return TRUE;
   }
 

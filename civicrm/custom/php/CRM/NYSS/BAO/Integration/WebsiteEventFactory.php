@@ -37,8 +37,8 @@ class CRM_NYSS_BAO_Integration_WebsiteEventFactory {
         $type = self::EVENT_TYPE_PETITION;
       }
       elseif ($data->getEventAction() == self::EVENT_ACTION_WEBFORM) {
-        // target_only webforms are contact forms (NYSS #18128)
-        $type = CRM_NYSS_BAO_Integration_WebsiteEvent_WebFormEvent::isTargetOnlyEventInfo($data->getEventInfo())
+        // contact forms are identified by form_id (NYSS #18128)
+        $type = CRM_NYSS_BAO_Integration_WebsiteEvent_ContactFormEvent::isContactForm($data->getEventInfo())
           ? self::EVENT_TYPE_CONTACT_FORM
           : self::EVENT_TYPE_SURVEY;
       }

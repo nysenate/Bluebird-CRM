@@ -10,17 +10,18 @@ use CRM_NYSS_BAO_Integration_WebsiteEventFactory as WebsiteEventFactory;
 /**
  * Pure unit tests (no database) for website webform events (NYSS #18128):
  * the routing rules in WebFormEvent::isDeliverable() and isTargetOnly(),
- * WebsiteEventFactory's choice of ContactFormEvent vs SurveyEvent, each
- * class's activity types, and the WebsiteEventData accessors they rely on.
- * Events are built through the factory, as process.php does.
+ * WebsiteEventFactory's choice of ContactFormEvent (by form_id) vs
+ * SurveyEvent, each class's activity types, and the WebsiteEventData
+ * accessors they rely on. Events are built through the factory, as
+ * process.php does.
  *
- * The routing matrix, for an event that targets "smith":
- * - smith constituent, smith contact form     -> delivered
- * - jones constituent, smith contact form     -> delivered (target_only)
- * - anonymous, smith contact form             -> delivered only if smith allows anonymous
- * - smith constituent, smith questionnaire    -> delivered
- * - jones constituent, smith questionnaire    -> dropped (user/target mismatch)
- * - anonymous, smith questionnaire            -> dropped (user/target mismatch)
+ * The routing rules are the same for contact forms and questionnaires. For
+ * an event that targets "smith":
+ * - smith constituent                      -> delivered
+ * - jones constituent, target_only form    -> delivered
+ * - jones constituent, other forms         -> dropped (user/target mismatch)
+ * - anonymous, target_only form            -> delivered only if smith allows anonymous
+ * - anonymous, other forms                 -> dropped
  */
 class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEventTest extends \PHPUnit\Framework\TestCase {
 
@@ -33,23 +34,29 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEventTest extends \PHPUnit\Fra
   private const OTHER_DISTRICT = 2;
 
   /**
-   * One row per cell of the routing matrix, each checked with the target
-   * instance allowing and not allowing anonymous submissions.
+   * One row per cell of the routing matrix (user x form x target_only), each
+   * checked with the target instance allowing and not allowing anonymous
+   * submissions. Contact forms and questionnaires route the same way.
    *
    * @return array [user ('target'|'other'|'anonymous'), event_info,
    *   expected when anonymous not allowed, expected when allowed]
    */
   public function matrixProvider(): array {
-    $contact_form = ['form_id' => 'senator_contact_webform', 'target_only' => TRUE];
-    $questionnaire = ['form_id' => 'questionnaire_123'];
-    return [
-      'own senator, contact form' => ['target', $contact_form, TRUE, TRUE],
-      'other senator, contact form' => ['other', $contact_form, TRUE, TRUE],
-      'anonymous, contact form' => ['anonymous', $contact_form, FALSE, TRUE],
-      'own senator, questionnaire' => ['target', $questionnaire, TRUE, TRUE],
-      'other senator, questionnaire' => ['other', $questionnaire, FALSE, FALSE],
-      'anonymous, questionnaire' => ['anonymous', $questionnaire, FALSE, FALSE],
+    $forms = [
+      'contact form' => ['form_id' => 'senator_contact_webform'],
+      'questionnaire' => ['form_id' => 'questionnaire_123'],
     ];
+    $rows = [];
+    foreach ($forms as $form_label => $form) {
+      foreach (['target_only' => ['target_only' => '1'], 'no target_only' => []] as $flag_label => $flag) {
+        $event_info = $form + $flag;
+        $target_only = !empty($flag);
+        $rows["own senator, $form_label, $flag_label"] = ['target', $event_info, TRUE, TRUE];
+        $rows["other senator, $form_label, $flag_label"] = ['other', $event_info, $target_only, $target_only];
+        $rows["anonymous, $form_label, $flag_label"] = ['anonymous', $event_info, FALSE, $target_only];
+      }
+    }
+    return $rows;
   }
 
   /**
@@ -63,25 +70,29 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEventTest extends \PHPUnit\Fra
   }
 
   /**
-   * Without target_only, even the senator contact form is treated as a
-   * questionnaire: there is no form_id list.
+   * Without a truthy target_only, only the target's own constituents are
+   * delivered, even for the contact form.
    */
-  public function testContactFormWithoutTargetOnlyIsTreatedAsQuestionnaire(): void {
-    foreach ([['target_only' => FALSE], ['target_only' => 0], ['target_only' => ''], []] as $flag) {
-      $event_info = ['form_id' => 'senator_contact_webform'] + $flag;
+  public function testWithoutTargetOnlyOnlyOwnConstituentsAreDelivered(): void {
+    foreach (['senator_contact_webform', 'questionnaire_123'] as $form_id) {
+      foreach ([['target_only' => FALSE], ['target_only' => 0], ['target_only' => ''], ['target_only' => '0'], []] as $flag) {
+        $event_info = ['form_id' => $form_id] + $flag;
 
-      $this->assertFalse($this->isDeliverable($this->makeEvent($this->userColumns('other'), $event_info), TRUE));
-      $this->assertFalse($this->isDeliverable($this->makeEvent($this->userColumns('anonymous'), $event_info), TRUE));
-      $this->assertTrue($this->isDeliverable($this->makeEvent($this->userColumns('target'), $event_info), FALSE));
+        $this->assertFalse($this->isDeliverable($this->makeEvent($this->userColumns('other'), $event_info), TRUE));
+        $this->assertFalse($this->isDeliverable($this->makeEvent($this->userColumns('anonymous'), $event_info), TRUE));
+        $this->assertTrue($this->isDeliverable($this->makeEvent($this->userColumns('target'), $event_info), FALSE));
+      }
     }
   }
 
   /**
-   * target_only is the only signal, whatever the form_id.
+   * target_only routes any form, whatever the form_id; the form_id only
+   * decides the class (and so the activity type).
    */
   public function testAnyFormWithTargetOnlyAllowsAnonymous(): void {
-    $event = $this->makeEvent($this->userColumns('anonymous'), ['form_id' => 'some_other_form', 'target_only' => TRUE]);
+    $event = $this->makeEvent($this->userColumns('anonymous'), ['form_id' => 'some_other_form', 'target_only' => '1']);
 
+    $this->assertInstanceOf(SurveyEvent::class, $event);
     $this->assertTrue($event->isTargetOnly());
     $this->assertTrue($this->isDeliverable($event, TRUE));
   }
@@ -141,8 +152,8 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEventTest extends \PHPUnit\Fra
   public function testLoggedInUserWithoutDistrict(): void {
     $columns = ['user_shortname' => '', 'user_district' => 0];
 
-    $this->assertFalse($this->isDeliverable($this->makeEvent($columns, ['form_id' => 'questionnaire_123']), TRUE));
-    $this->assertTrue($this->isDeliverable($this->makeEvent($columns, ['form_id' => 'senator_contact_webform', 'target_only' => TRUE]), FALSE));
+    $this->assertFalse($this->isDeliverable($this->makeEvent($columns, ['form_id' => 'senator_contact_webform']), TRUE));
+    $this->assertTrue($this->isDeliverable($this->makeEvent($columns, ['form_id' => 'questionnaire_123', 'target_only' => '1']), FALSE));
   }
 
   /**
@@ -190,6 +201,11 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEventTest extends \PHPUnit\Fra
     $this->assertTrue($this->makeEventData(['user_id' => 0] + $columns, [], ['id' => 42])->isAnonymous());
   }
 
+  public function testTargetShortname(): void {
+    $this->assertSame(self::TARGET, $this->makeEventData($this->userColumns('other'), ['form_id' => 'questionnaire_123'])->getTargetShortname());
+    $this->assertSame(self::TARGET, $this->makeEventData($this->userColumns('anonymous'), ['form_id' => 'questionnaire_123'])->getTargetShortname());
+  }
+
   public function testUserShortnameForLoggedInUser(): void {
     $data = $this->makeEventData($this->userColumns('other'), ['form_id' => 'questionnaire_123']);
 
@@ -201,23 +217,61 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEventTest extends \PHPUnit\Fra
   // WebsiteEventFactory: ContactFormEvent vs SurveyEvent
   // -------------------------------------------------------------------------
 
-  /**
-   * target_only webforms are contact forms; everything else is a survey.
-   *
-   * @dataProvider targetOnlyValueProvider
-   */
-  public function testFactoryPicksClassByTargetOnly(mixed $value, bool $is_contact_form): void {
-    $event = $this->makeEvent($this->userColumns('target'), ['form_id' => 'some_form', 'target_only' => $value]);
-
-    $this->assertInstanceOf($is_contact_form ? ContactFormEvent::class : SurveyEvent::class, $event);
+  public function factoryProvider(): array {
+    return [
+      'contact form, target_only' => [['form_id' => 'senator_contact_webform', 'target_only' => '1'], ContactFormEvent::class],
+      'contact form, no target_only' => [['form_id' => 'senator_contact_webform'], ContactFormEvent::class],
+      'other form, target_only' => [['form_id' => 'questionnaire_123', 'target_only' => '1'], SurveyEvent::class],
+      'other form, no target_only' => [['form_id' => 'questionnaire_123'], SurveyEvent::class],
+      'form_id sharing the prefix' => [['form_id' => 'senator_contact_webform_x', 'target_only' => '1'], SurveyEvent::class],
+      'form_id differing in case' => [['form_id' => 'Senator_Contact_Webform'], SurveyEvent::class],
+    ];
   }
 
-  public function testFactoryPicksSurveyWithoutTargetOnly(): void {
-    $this->assertInstanceOf(SurveyEvent::class, $this->makeEvent($this->userColumns('target'), ['form_id' => 'questionnaire_123']));
+  /**
+   * Contact forms are identified by an exact form_id match
+   * (ContactFormEvent::CONTACT_FORM_IDS); target_only doesn't affect the class.
+   *
+   * @dataProvider factoryProvider
+   */
+  public function testFactoryPicksClassByFormId(array $event_info, string $expected_class): void {
+    $this->assertInstanceOf($expected_class, $this->makeEvent($this->userColumns('target'), $event_info));
+  }
+
+  /**
+   * A contact form in the format the website sends (request_info is removed
+   * at import): a logged-in constituent of another senator writing to the
+   * target senator.
+   */
+  public function testWebsiteContactFormSample(): void {
+    $event = $this->makeEvent($this->userColumns('other'), [
+      'form_id' => 'senator_contact_webform',
+      'form_title' => 'Senator Contact Webform',
+      'form_values' => [
+        (object) ['field' => 'Inquiry', 'value' => 'general_inquiry'],
+        (object) ['field' => 'first_name', 'value' => 'Pat'],
+        (object) ['field' => 'last_name', 'value' => 'Doe'],
+        (object) ['field' => 'Subject', 'value' => 'A subject'],
+        (object) ['field' => 'Message', 'value' => 'A message'],
+        (object) ['field' => 'from_email', 'value' => 'user@example.org'],
+        (object) ['field' => 'phone', 'value' => ''],
+        (object) ['field' => 'Street Address', 'value' => '1 Main St'],
+        (object) ['field' => 'city', 'value' => 'Albany'],
+        (object) ['field' => 'zip', 'value' => '12208'],
+        (object) ['field' => 'tid', 'value' => '93740'],
+      ],
+      'target_only' => '1',
+      'stub' => 'senator_contact_webform-smith',
+    ]);
+
+    $this->assertInstanceOf(ContactFormEvent::class, $event);
+    $this->assertTrue($event->isTargetOnly());
+    $this->assertTrue($this->isDeliverable($event, FALSE));
+    $this->assertSame('website_contact_form', $event->getActivityTypeName());
   }
 
   public function testContactFormActivityTypes(): void {
-    $event = $this->makeEvent($this->userColumns('anonymous'), ['form_id' => 'senator_contact_webform', 'target_only' => TRUE]);
+    $event = $this->makeEvent($this->userColumns('anonymous'), ['form_id' => 'senator_contact_webform']);
 
     $this->assertSame('website_contact_form', $event->getActivityTypeName());
     $this->assertSame('Contact Form', $event->getEventDescription());
@@ -235,7 +289,7 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEventTest extends \PHPUnit\Fra
    */
   public function testActivityTypeIsPerEvent(): void {
     $survey = $this->makeEvent($this->userColumns('target'), ['form_id' => 'questionnaire_123']);
-    $contact_form = $this->makeEvent($this->userColumns('target'), ['form_id' => 'senator_contact_webform', 'target_only' => TRUE]);
+    $contact_form = $this->makeEvent($this->userColumns('target'), ['form_id' => 'senator_contact_webform']);
 
     $this->assertSame('Website Survey', $survey->getActivityTypeName());
     $this->assertSame('website_contact_form', $contact_form->getActivityTypeName());
@@ -259,12 +313,12 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_SurveyEventTest extends \PHPUnit\Fra
 
   /**
    * Sets the target district's allows_anonymous flag (as process.php does),
-   * then asks the event whether it is deliverable to $instance_shortname (the
+   * then asks the event whether it is deliverable to $dest_shortname (the
    * instance being processed; the target, smith, unless given).
    */
-  private function isDeliverable(WebFormEvent $event, bool $target_allows_anonymous, string $instance_shortname = self::TARGET): bool {
+  private function isDeliverable(WebFormEvent $event, bool $target_allows_anonymous, string $dest_shortname = self::TARGET): bool {
     $event->getEventData()->getTargetDistrict()->setAllowsAnonymous($target_allows_anonymous);
-    return $event->isDeliverable($instance_shortname);
+    return $event->isDeliverable($dest_shortname);
   }
 
   /**

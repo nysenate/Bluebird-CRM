@@ -2,8 +2,9 @@
 
 /**
  * Base class for website webform events (event_type poll, event_action
- * webform). WebsiteEventFactory picks the subclass: ContactFormEvent for
- * target_only forms, SurveyEvent otherwise.
+ * webform). WebsiteEventFactory picks the subclass by form_id:
+ * ContactFormEvent for contact forms (ContactFormEvent::CONTACT_FORM_IDS),
+ * SurveyEvent otherwise.
  *
  * Each subclass declares:
  * - ACTIVITY_TYPE: the website activity stream type (nyss_web_activity.type)
@@ -125,44 +126,55 @@ abstract class CRM_NYSS_BAO_Integration_WebsiteEvent_WebFormEvent extends CRM_NY
       return static::ACTIVITY_TYPE_NAME;
   }
 
-  #[CRM_NYSS_Attribute_IssueRef('18128')]
-  public function isTargetOnly(): bool {
-    return self::isTargetOnlyEventInfo($this->getEventInfo());
-  }
-
   /**
    * Whether the event info has a truthy TARGET_ONLY_KEY (true, 1, "1",
-   * "true", "yes"). Static so WebsiteEventFactory can pick the subclass
-   * before an event exists.
+   * "true", "yes"). The website can set it on any form.
    */
   #[CRM_NYSS_Attribute_IssueRef('18128')]
-  public static function isTargetOnlyEventInfo(object $event_info): bool {
-    return filter_var($event_info->{self::TARGET_ONLY_KEY} ?? FALSE, FILTER_VALIDATE_BOOLEAN);
+  public function isTargetOnly(): bool {
+    return filter_var($this->getEventInfo()->{self::TARGET_ONLY_KEY} ?? FALSE, FILTER_VALIDATE_BOOLEAN);
   }
 
   /**
    * Checks if the event is deliverable to the current Bluebird instance
-   * ($target_shortname). A webform is only ever delivered to its target
-   * instance; whether the target receives it is up to the subclass (see
-   * isDeliverableToTarget()).
+   * ($dest_shortname). Here are some rules:
+   *
+   * Target Only means that the webform submission should only ever be
+   * delivered to the district that published the questionnaire. Or, in the
+   * case of a contact form, the district associated with the contact form.
+   *
+   * For submissions that are not "Target Only", they should only ever be
+   * delivered to a user's own district. (There must be parity between the
+   * user district and target district). If the user's district doesn't
+   * match the target district then there is no delivery. It's dropped.
+   *
+   * For anonymous submissions (no web user and no user district),
+   * submissions are only deliverable when the current district accepts
+   * anonymous submissions, and anonymous submissions are only accepted
+   * when target_only is true.
    *
    * NYSS #18128
    */
   #[CRM_NYSS_Attribute_IssueRef('18128')]
-  public function isDeliverable(string $target_shortname): bool {
+  public function isDeliverable(string $dest_shortname): bool {
+    $data = $this->getEventData();
+
     // Make sure that there's agreement between the event target and the specified target
-    if ($target_shortname !== $this->getEventData()->getTargetDistrict()->getShortname()) {
+    if ($dest_shortname !== $data->getTargetShortname()) {
       return FALSE;
     }
-    return $this->isDeliverableToTarget();
-  }
 
-  /**
-   * Whether the target instance should receive this submission. Called by
-   * isDeliverable() once the event is known to target the current instance.
-   */
-  #[CRM_NYSS_Attribute_IssueRef('18128')]
-  abstract protected function isDeliverableToTarget(): bool;
+    if ($this->isTargetOnly()) {
+      // target_only: The user district and target district don't need to be the same.
+      // anonymous only if the instance accepts anonymous submissions
+      return !$data->isAnonymous() || $data->getTargetDistrict()->getAllowsAnonymous();
+    }
+    else {
+      // not target_only: The user district and target district must be the same.
+      // If it's not target_only, then it should only be delivered to the user's own Senator
+      return !$data->isAnonymous() && $data->getUserShortname() === $data->getTargetShortname();
+    }
+  }
 
   /**
    * $event_info->form_values is an array of objects (field, value), but

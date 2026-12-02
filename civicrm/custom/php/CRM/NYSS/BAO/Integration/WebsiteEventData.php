@@ -516,6 +516,13 @@ class CRM_NYSS_BAO_Integration_WebsiteEventData {
     return $this->target_district;
   }
 
+  /**
+   * The target senator's shortname (the counterpart of getUserShortname()).
+   */
+  public function getTargetShortname(): string {
+    return $this->target_district->getShortname();
+  }
+
   public function getCreatedAt(string $format = 'Y-m-d H:i:s'): string {
     return $this->created_at->format($format);
   }
