@@ -16,6 +16,8 @@
 # - NYSS #18128 - website integration database: add status and message
 #   columns to the archive and archive_error tables (must happen before the
 #   process.php that writes them runs)
+# - Disable the Apache Solr Drupal modules; the Solr server is down, and
+#   the attachment search they add breaks the Find Anything search
 #
 # Project: BluebirdCRM
 # Authors: Nate Frank
@@ -30,6 +32,7 @@ cv=$script_dir/cv.sh
 clearCache=$script_dir/clearCache.sh
 readConfig=$script_dir/readConfig.sh
 execSql=$script_dir/execSql.sh
+manageSolrConfig=$script_dir/manageSolrConfig.sh
 
 . $script_dir/defaults.sh
 

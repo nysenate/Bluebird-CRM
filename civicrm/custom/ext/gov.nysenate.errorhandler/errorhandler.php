@@ -2,7 +2,7 @@
 
 require_once 'errorhandler.civix.php';
 // phpcs:disable
-use CRM_Errorhandler_ExtensionUtil as E;
+use CRM_NYSS_Errorhandler_ExtensionUtil as E;
 // phpcs:enable
 
 /**
