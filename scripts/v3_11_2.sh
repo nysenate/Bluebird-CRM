@@ -79,11 +79,6 @@ else
   echo "$prog: website.local.db.name is not set for $instance; skipping the archive table update" >&2
 fi
 
-## disable the Apache Solr modules (disable, not uninstall, so the tables
-## and settings are kept for re-enabling once Solr is upgraded) NYSS #18214
-echo "$prog: disabling the Apache Solr modules"
-$manageSolrConfig --disable-module $instance
-
 ## clear cache again
 $clearCache $instance
 
