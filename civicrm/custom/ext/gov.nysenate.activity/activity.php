@@ -88,7 +88,7 @@ function _activity_buildForm_fix_activity_type(&$form) {
     }
 }
 
-#[CRM_NYSS_Attribute_IssueRef(17735,3153,6567)]
+#[CRM_NYSS_Attribute_IssueRef(17735,3153,6567,18128)]
 function _activity_buildForm_unfreeze_activity_type(&$form) {
     if ($form->_activityTypeId && ($form->_action & CRM_Core_Action::UPDATE)) {
         $option_values = \Civi\Api4\OptionValue::get(FALSE)
@@ -108,6 +108,15 @@ function _activity_buildForm_unfreeze_activity_type(&$form) {
             if ($form->elementExists('activity_type_id')) {
                 $ele =& $form->getElement('activity_type_id');
                 $ele->unfreeze();
+
+                // The Activity Type field lists every activity type,
+                // but the user shouldn't have access to all of these activity types.
+                // So, we grab a refined list of activity types from the
+                // Schedule Follow-Up section of the form.
+                $allowed_types = array_map('strval', array_keys($form->_fields['followup_activity_type_id']['attributes']));
+                $allowed_types[] = (string) $form->_activityTypeId;
+                $ele->_options = array_values(array_filter($ele->_options,
+                    fn($option) => in_array((string) $option['attr']['value'], $allowed_types, TRUE)));
             }
         }
     }
