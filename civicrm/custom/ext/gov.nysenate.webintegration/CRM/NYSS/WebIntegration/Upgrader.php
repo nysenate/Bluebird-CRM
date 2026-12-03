@@ -123,23 +123,17 @@ class CRM_NYSS_WebIntegration_Upgrader extends CRM_Extension_Upgrader_Base {
   public function upgrade_1003() {
     $this->ctx->log->info('Applying upgrade step 1003 in CRM_NYSS_WebIntegration_Upgrader');
 
-    // 1. "Website Contact Form" activity type (created, or matched by name)
-    $activity_type = \Civi\Api4\OptionValue::save(FALSE)
-      ->setMatch(['option_group_id', 'name'])
-      ->addRecord([
-        'option_group_id:name' => 'activity_type',
-        'name' => 'website_contact_form',
-        'label' => 'Website Contact Form',
-        'description' => 'Contact form messages received through the public website.',
-        'icon' => 'fa-envelope-o',
-        'is_reserved' => TRUE,
-        'is_active' => TRUE,
-      ])
-      ->execute()
-      ->single();
+    // 1. "Website Contact Form" activity type. It's a managed entity
+    // (managed/OptionValue_activity_type_website_contact_form.mgd.php), but
+    // managed entities are reconciled after extension upgrade steps run, so
+    // reconcile this extension's now: step 2 needs the type's value.
+    \Civi\Api4\Managed::reconcile(FALSE)
+      ->addModule(CRM_NYSS_WebIntegration_ExtensionUtil::LONG_NAME)
+      ->execute();
     $activity_type_value = \Civi\Api4\OptionValue::get(FALSE)
       ->addSelect('value')
-      ->addWhere('id', '=', $activity_type['id'])
+      ->addWhere('option_group_id:name', '=', 'activity_type')
+      ->addWhere('name', '=', 'website_contact_form')
       ->execute()
       ->single()['value'];
 
@@ -157,6 +151,8 @@ class CRM_NYSS_WebIntegration_Upgrader extends CRM_Extension_Upgrader_Base {
     \Civi\Api4\CustomGroup::update(FALSE)
       ->addWhere('id', '=', $group['id'])
       ->addValue('title', 'Website Form')
+      // core reads 'extends' whenever extends_entity_column_value is saved
+      ->addValue('extends', 'Activity')
       ->addValue('extends_entity_column_value', array_values($activity_types))
       ->execute();
 
