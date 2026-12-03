@@ -5,6 +5,18 @@ error_reporting(-1 && ~E_DEPRECATED);
 require_once dirname(__FILE__).'/../script_utils.php';
 require_once dirname(__FILE__).'/../bluebird_config.php';
 
+// CiviCRM is not bootstrapped here, but its class loader works on its own.
+// Add the webintegration extension and custom/php to the include_path so that
+// CRM_NYSS_WebIntegration_* (and the CRM_NYSS_BAO_Integration_* constants it
+// uses) can be autoloaded.
+require_once SCRIPT_UTILS_CIVIROOT.'/CRM/Core/ClassLoader.php';
+CRM_Core_ClassLoader::singleton()->register();
+set_include_path(
+  realpath(__DIR__.'/../../custom/ext/gov.nysenate.webintegration').PATH_SEPARATOR.
+  realpath(__DIR__.'/../../custom/php').PATH_SEPARATOR.
+  get_include_path()
+);
+
 // mark the start of the script
 bbscript_log(LL::NOTICE, 'Beginning import process');
 
@@ -17,7 +29,15 @@ $log_level = $iconfig['log_level'];
 bbscript_log(LL::NOTICE, "Setting log level to $log_level");
 set_bbscript_log_level($log_level);
 
-bbscript_log(LL::DEBUG, "Using config:", $iconfig);
+// log the config without the database passwords (an empty one is left as-is,
+// so it's still visible that none was set)
+$loggable_config = $iconfig;
+foreach (['source_db_pass', 'local_db_pass'] as $pass_key) {
+  if ($loggable_config[$pass_key] !== '') {
+    $loggable_config[$pass_key] = '********';
+  }
+}
+bbscript_log(LL::DEBUG, "Using config:", $loggable_config);
 
 // Enforce character set and collation on connections.
 // Use sql_mode="" to disable STRICT_TRANS_TABLES, which allows auto-truncation
@@ -44,30 +64,20 @@ catch (PDOException $e) {
 }
 bbscript_log(LL::NOTICE, "Connected to local store at $localdsn");
 
-// pull local db settings
+// pull local db settings (particularly the last max event id)
+$settings = new CRM_NYSS_WebIntegration_Accumulator_Settings($localdb);
 try {
-  $query = "SELECT option_value, option_name FROM settings";
-  $res = $localdb->query($query);
+    $settings->load();
+} catch (Exception $e) {
+    bbscript_log(LL::FATAL, 'Could not query local database settings: '.$e->getMessage());
+    exit(1);
 }
-catch (PDOException $e) {
-  bbscript_log(LL::FATAL, 'Could not query local database settings: '.$e->getMessage());
-  exit(1);
-}
-
-$local_cfg = new stdClass();
-while ($row = $res->fetchObject()) {
-  $local_cfg->{$row->option_name} = $row->option_value;
-}
-$res->closeCursor();
-
-if (!isset($local_cfg->max_eventid)) {
-  $local_cfg->max_eventid = 0;
-}
-bbscript_log(LL::INFO, 'Retrieved max_eventid counter from local store');
-bbscript_log(LL::DEBUG, 'Using local config:', $local_cfg);
 
 // set the watch for current event message id
-$current_max = $local_cfg->max_eventid;
+$current_max = $settings->getMaxEventId();
+
+bbscript_log(LL::INFO, 'Retrieved max_eventid counter from local store');
+bbscript_log(LL::DEBUG, 'Using local config:', $settings->getSettings());
 
 // try to connect to remote db
 $remotedsn = "mysql:host={$iconfig['source_db_host']};" .
@@ -84,43 +94,20 @@ catch (PDOException $e) {
 bbscript_log(LL::NOTICE, "Connected to remote db at $remotedsn");
 bbscript_log(LL::INFO, "Searching for event messages after #$current_max");
 
-// query for new event messages
-$query = <<<REMOTEQUERY
-SELECT a.id, a.user_id, a.user_is_verified,
-       a.target_shortname, a.target_district,
-       a.user_shortname, a.user_district,
-       a.event_type, a.event_action, a.event_data,
-       FROM_UNIXTIME(a.created_at) as created_at,
-       IFNULL(u.mail,'') as email_address,
-       IFNULL(fn.field_first_name_value,'') as first_name,
-       IFNULL(ln.field_last_name_value,'') as last_name,
-       IFNULL(ad.field_address_address_line1,'') as address1,
-       IFNULL(ad.field_address_address_line2,'') as address2,
-       IFNULL(ad.field_address_locality,'') as city,
-       IFNULL(ad.field_address_administrative_area,'') as state,
-       IFNULL(ad.field_address_postal_code,'') as zip,
-       dob.field_dateofbirth_value as dob,
-       IFNULL(gu.field_gender_user_value,'') as gender,
-       IFNULL(taxdata.name,'') as top_issue
-FROM accumulator a
-LEFT JOIN users_field_data u on a.user_id=u.uid
-LEFT JOIN user__field_first_name fn ON a.user_id=fn.entity_id
-LEFT JOIN user__field_last_name ln ON a.user_id=ln.entity_id
-LEFT JOIN user__field_address ad ON a.user_id=ad.entity_id
-LEFT JOIN user__field_dateofbirth dob ON a.user_id=dob.entity_id
-LEFT JOIN user__field_gender_user gu ON a.user_id=gu.entity_id
-LEFT JOIN (user__field_top_issue ti
-           INNER JOIN taxonomy_term_field_data taxdata ON ti.field_top_issue_target_id=taxdata.tid)
-     ON a.user_id=ti.entity_id
-  WHERE a.id > :currentmax
-    AND a.user_id IS NOT NULL AND a.user_id != 0
-    AND a.target_shortname <> '';
-REMOTEQUERY;
+// get list of instances that have opted-into anonymous events (poll/webform) from the website.
+$bb_config = get_bluebird_config();
+$allow_anonymous_list = CRM_NYSS_WebIntegration_Accumulator_Utils::allowsAnonymous($bb_config);
+bbscript_log(LL::INFO, 'Instances accepting anonymous webform submissions: '.(implode(', ', $allow_anonymous_list) ?: '(none)'));
 
-bbscript_log(LL::DEBUG, "Executing query:", $query);
+// query for new event messages (built in the webintegration extension,
+// where it is unit tested)
+$remote_query = CRM_NYSS_WebIntegration_Accumulator_Utils::buildRemoteQuery((int)$current_max,
+                                                                            $allow_anonymous_list);
+
+bbscript_log(LL::DEBUG, "Executing query:", $remote_query['sql']);
 try {
-  $remotestmt = $remotedb->prepare($query);
-  $remotestmt->execute([':currentmax' => $current_max]);
+  $remotestmt = $remotedb->prepare($remote_query['sql']);
+  $remotestmt->execute($remote_query['params']);
   $found_count = $remotestmt->rowCount();
 }
 catch (PDOException $e) {
@@ -130,13 +117,7 @@ catch (PDOException $e) {
 bbscript_log(LL::NOTICE, "Found $found_count event messages to import");
 
 // set up the INSERT query
-$fields = ['id', 'user_id', 'user_is_verified', 'target_shortname',
-           'target_district', 'user_shortname', 'user_district',
-           'event_type', 'event_action', 'event_data', 'created_at',
-           'email_address', 'first_name', 'last_name',
-           'address1', 'address2', 'city', 'state', 'zip',
-           'dob', 'gender', 'top_issue'];
-$query = "INSERT INTO accumulator (`".implode('`,`',$fields)."`) VALUES (:".implode(', :',$fields).")";
+$query = CRM_NYSS_WebIntegration_Accumulator_Utils::buildInsertQuery();
 bbscript_log(LL::DEBUG, "Using query:", $query);
 
 // init the success tracker
@@ -147,21 +128,8 @@ $failed_ids = [];
 $localstmt = $localdb->prepare($query);
 while ($row = $remotestmt->fetch(PDO::FETCH_ASSOC)) {
   $thisid = (int)$row['id'];
-  $bindparam = [];
-  foreach ($row as $k => $v) {
-    if ($k == 'event_data') {
-      // The event_data field is a JSON object with three subojects:
-      //   user_info, event_info, and request_info
-      // We have no need for the request_info, which is debugging info,
-      // so eliminate it from the JSON.
-      // Eventually, the web team will move the request_info data into
-      // a separate field and this logic can be eliminated.
-      $evdata = json_decode($v);
-      unset($evdata->request_info);
-      $v = json_encode($evdata);
-    }
-    $bindparam[":{$k}"] = $v;
-  }
+  // bind each column; request_info is stripped from event_data
+  $bindparam = CRM_NYSS_WebIntegration_Accumulator_Utils::buildInsertParams($row);
   bbscript_log(LL::INFO, "Importing event message: $thisid");
   bbscript_log(LL::DEBUG, "Event message $thisid bound values:", $bindparam);
   try {
@@ -185,19 +153,16 @@ bbscript_log(LL::NOTICE, "Imported $imported_count event messages from website; 
 $remotestmt->closeCursor();
 $remotedb = null;
 
-// record activity
+// update settings, including last_update and max_eventid
 try {
-  $query = "UPDATE settings SET option_value=NOW() WHERE option_name='last_update'";
-  bbscript_log(LL::DEBUG, "Executing query:", $query);
-  $localdb->query($query);
-  if ($current_max != $local_cfg->max_eventid) {
-    $query = "UPDATE settings SET option_value='$current_max' WHERE option_name='max_eventid'";
-    $localdb->query($query);
-  }
+    $settings->touchLastUpdate();
+    if ($current_max > $settings->getMaxEventId()) {
+        $settings->saveMaxEventId($current_max);
+    }
 }
-catch (PDOException $e) {
-  bbscript_log(LL::FATAL, 'Unable to update accumulator ID tracker in [settings] table: '.$e->getMessage());
-  $return_code = 1;
+catch (Exception $e) {
+    bbscript_log(LL::FATAL, 'Unable to update accumulator ID tracker in [settings] table: '.$e->getMessage());
+    $return_code = 1;
 }
 
 // cleaning up

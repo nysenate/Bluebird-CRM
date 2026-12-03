@@ -74,6 +74,106 @@ class CRM_NYSS_WebIntegration_Upgrader extends CRM_Extension_Upgrader_Base {
     }
   }
 
+  /**
+   * Upgrade from version 1.1 to 1.2
+   *
+   * Website form IDs are no longer numeric (e.g. "senator_contact_webform"),
+   * so Website_Survey.Survey_ID changes from Int to String. Updating through
+   * the API lets core ALTER the value table, the log table, and the triggers.
+   * Existing numeric IDs are kept as strings.
+   */
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  public function upgrade_1002() {
+    $this->ctx->log->info('Applying upgrade step 1002 in CRM_NYSS_WebIntegration_Upgrader');
+
+    $field = \Civi\Api4\CustomField::get(FALSE)
+      ->addSelect('id', 'data_type')
+      ->addWhere('custom_group_id.name', '=', 'Website_Survey')
+      ->addWhere('name', '=', 'Survey_ID')
+      ->execute()
+      ->single();
+
+    if ($field['data_type'] === 'String') {
+      $this->ctx->log->info('Website_Survey.Survey_ID is already a String field; nothing to do');
+      return TRUE;
+    }
+
+    \Civi\Api4\CustomField::update(FALSE)
+      ->addWhere('id', '=', $field['id'])
+      ->addValue('data_type', 'String')
+      ->addValue('html_type', 'Text')
+      ->addValue('text_length', 255)
+      ->execute()
+      ->single();
+
+    return TRUE;
+  }
+
+  /**
+   * Upgrade from version 1.2 to 1.3
+   *
+   * Contact form submissions get their own activity type, "Website Contact
+   * Form" (see CRM_NYSS_BAO_Integration_WebsiteEvent_ContactFormEvent), and
+   * the Website_Survey custom data, which both activity types use, gets
+   * generic "Website Form" / "Web Form ..." labels. Machine names, tables and
+   * columns are unchanged, and the "Website Survey" activity type keeps its
+   * label (it is used for questionnaires). Safe to run more than once.
+   */
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  public function upgrade_1003() {
+    $this->ctx->log->info('Applying upgrade step 1003 in CRM_NYSS_WebIntegration_Upgrader');
+
+    // 1. "Website Contact Form" activity type. It's a managed entity
+    // (managed/OptionValue_activity_type_website_contact_form.mgd.php), but
+    // managed entities are reconciled after extension upgrade steps run, so
+    // reconcile this extension's now: step 2 needs the type's value.
+    \Civi\Api4\Managed::reconcile(FALSE)
+      ->addModule(CRM_NYSS_WebIntegration_ExtensionUtil::LONG_NAME)
+      ->execute();
+    $activity_type_value = \Civi\Api4\OptionValue::get(FALSE)
+      ->addSelect('value')
+      ->addWhere('option_group_id:name', '=', 'activity_type')
+      ->addWhere('name', '=', 'website_contact_form')
+      ->execute()
+      ->single()['value'];
+
+    // 2. Website_Survey custom group: generic title, and its fields also
+    // apply to the new activity type
+    $group = \Civi\Api4\CustomGroup::get(FALSE)
+      ->addSelect('id', 'extends_entity_column_value')
+      ->addWhere('name', '=', 'Website_Survey')
+      ->execute()
+      ->single();
+    $activity_types = (array) ($group['extends_entity_column_value'] ?? []);
+    if (!in_array((string) $activity_type_value, array_map('strval', $activity_types), TRUE)) {
+      $activity_types[] = $activity_type_value;
+    }
+    \Civi\Api4\CustomGroup::update(FALSE)
+      ->addWhere('id', '=', $group['id'])
+      ->addValue('title', 'Website Form')
+      // core reads 'extends' whenever extends_entity_column_value is saved
+      ->addValue('extends', 'Activity')
+      ->addValue('extends_entity_column_value', array_values($activity_types))
+      ->execute();
+
+    // 3. Field labels
+    $labels = [
+      'Survey_Name' => 'Web Form Name',
+      'Survey_ID' => 'Web Form ID',
+      'survey_data' => 'Web Form Data',
+    ];
+    foreach ($labels as $field_name => $label) {
+      \Civi\Api4\CustomField::update(FALSE)
+        ->addWhere('custom_group_id', '=', $group['id'])
+        ->addWhere('name', '=', $field_name)
+        ->addValue('label', $label)
+        ->execute()
+        ->single();
+    }
+
+    return TRUE;
+  }
+
 
   /**
    * Example: Run an external SQL script when the module is uninstalled.

@@ -47,6 +47,7 @@ class CRM_NYSS_Form_Integration_ActivityFilter extends CRM_Core_Form {
       'Direct Message' => 'Direct Message',
       'Context Message' => 'Context Message',
       'Survey' => 'Survey',
+      'Contact Form' => 'Contact Form',
       'Petition' => 'Petition',
       'Account' => 'Account',
       'Profile' => 'Profile',
