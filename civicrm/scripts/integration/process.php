@@ -93,19 +93,35 @@ class CRM_Integration_Process {
     //  $addSql = "AND event_action = " . WebsiteEvent::EVENT_ACTION_QUESTIONNAIRE_RESPONSE;
     //}
 
+    // Does this instance accept anonymous website form submissions? Only the
+    // [instance:NAME] section counts ([globals] is ignored), so use the full
+    // config rather than $bbcfg, which is merged with globals.
+    $instance_allows_anonymous = in_array($this->optlist['site'],
+      CRM_NYSS_WebIntegration_Accumulator_Utils::allowsAnonymous(get_bluebird_config()), TRUE);
+    bbscript_log(LL::INFO, 'Instance accepts anonymous webform submissions: ' . ($instance_allows_anonymous ? 'yes' : 'no'));
+
     //get all accumulator records for instance (target)
+    // Poll/webform events (contact forms and questionnaires) are always
+    // fetched, including anonymous ones and user/target mismatches; the webform
+    // routing rules in WebFormEvent::isDeliverable() decide which are processed.
     $sql = "
         SELECT *
         FROM {$this->intDB}.accumulator
         WHERE target_shortname = '{$this->optlist['site']}'
-          AND user_id IS NOT NULL AND user_id != 0
-          AND (target_shortname = user_shortname
-               OR
-                  ( event_type = '" . WebsiteEventFactory::EVENT_TYPE_ACCOUNT . "'
-                    AND event_action = '". WebsiteEventFactory::EVENT_ACTION_EDITED ."'
-                    AND target_district != user_district
-                  )
-               )
+          AND ( ( user_id IS NOT NULL AND user_id != 0
+                  AND (target_shortname = user_shortname
+                       OR
+                          ( event_type = '" . WebsiteEventFactory::EVENT_TYPE_ACCOUNT . "'
+                            AND event_action = '". WebsiteEventFactory::EVENT_ACTION_EDITED ."'
+                            AND target_district != user_district
+                          )
+                       )
+                )
+                OR
+                ( event_type = '" . WebsiteEventFactory::EVENT_TYPE_POLL . "'
+                  AND event_action = '" . WebsiteEventFactory::EVENT_ACTION_WEBFORM . "'
+                )
+              )
           $typeSql
           $addSql
           ORDER BY id ASC
@@ -119,6 +135,7 @@ class CRM_Integration_Process {
       'unprocessed' => [],
       'error' => [],
       'dryrun_skips' => [],
+      'dropped' => [],
     ];
 
     while ($row->fetch()) {
@@ -126,6 +143,8 @@ class CRM_Integration_Process {
 
       // instantiate / hydrate WebsiteEventData class
       $event_data = new CRM_NYSS_BAO_Integration_WebsiteEventData($row);
+      // every row targets this instance (see the WHERE clause above)
+      $event_data->getTargetDistrict()->setAllowsAnonymous($instance_allows_anonymous);
       bbscript_log(LL::TRACE, 'Event Data being used:', $event_data);
 
       // Only continue if event type is implemented/supported. See WebsiteEvent::isSupported()
@@ -163,6 +182,15 @@ class CRM_Integration_Process {
         continue; // Move to the next record / event
       }
 
+      // Webform routing rules (see WebFormEvent::isDeliverable()). Archive dropped
+      // events so they aren't fetched again on every run.
+      if (!$web_event->isDeliverable($this->optlist['site'])) {
+        bbscript_log(LL::INFO, "Dropping event {$row->id}: not deliverable to {$this->optlist['site']} (user/target mismatch or anonymous not allowed)");
+        $stats['dropped'][] = $row->id;
+        $this->archive($row, $web_event, 'Not deliverable: webform routing rules', CRM_NYSS_BAO_Integration_Website::ARCHIVE_STATUS_DROPPED);
+        continue;
+      }
+
       /*
        * Direct and Context Message events are currently not being sent from the website
        * and should be skipped in the condition above
@@ -194,24 +222,37 @@ class CRM_Integration_Process {
       // }
 
 
+      // identifies the submitter in log and error messages
+      $submitter = $event_data->isAnonymous()
+        ? "anonymous event {$row->id}"
+        : 'web_user_id=' . $event_data->getWebUserId();
+
       //check contact/user
       $cid = NULL;
       if (!empty($event_data->getWebUserId())) {
         bbscript_log(LL::TRACE, 'calling getContactId(' . $event_data->getWebUserId() . ')');
         $cid = CRM_NYSS_BAO_Integration_Website::getContactId($event_data->getWebUserId());
-      } else {
-        // No Web User ID, then don't process row
+      }
+      elseif (!$event_data->isAnonymous()) {
+        // No Web User ID and also not anonymous, then don't process row
+        bbscript_log(LL::NOTICE, "Skipping event {$row->id}: no web user id");
+        $stats['unprocessed'][] = $row->id;
         continue;
       }
 
-      // Did not find user based on web user id. Try to match by name / contact info
+      // Did not find user based on web user id (including anonymous submissions). Try to match by name / contact info
       if (!$cid) {
-        bbscript_log(LL::DEBUG, 'Contact with web_user_id=' . $event_data->getWebUserId() . ' was not found; attempting match');
+        bbscript_log(LL::DEBUG, "Contact for $submitter was not found; attempting match");
 
         $contactParams = $event_data->getContactParams();
 
         if (empty($contactParams)) {
           bbscript_log(LL::DEBUG, 'Unable to create user; not enough data provided.', $row);
+          $stats['error'][] = [
+            'is_error' => 1,
+            'error_message' => "Unable to create user for $submitter; not enough data provided.",
+            'params' => $event_data->getEventInfo(),
+          ];
           $this->archiveError($row, $web_event, "unmatched / uncreated contact");
           continue;
         }
@@ -221,16 +262,16 @@ class CRM_Integration_Process {
           $contactParams['dryrun'] = $this->dry; // pass dryrun through to avoid writes in business logic layer
           $cid = CRM_NYSS_BAO_Integration_Website::matchContact($contactParams);
           unset($contactParams['dryrun']); // we don't need it anymore
-          bbscript_log(LL::DEBUG, "matched contact $cid");
+          bbscript_log(LL::DEBUG, $cid ? "matched or created contact $cid" : 'no contact matched');
         }
         catch (Exception $e) {
           bbscript_log(LL::TRACE, 'Stack Trace:', $e->getTraceAsString());
           bbscript_log(LL::DEBUG, 'Exception: ' . $e->getMessage());
-          bbscript_log(LL::NOTICE, 'Failed to match or create contact for ' . $event_data->getWebUserId() . ':', $e->getMessage());
+          bbscript_log(LL::NOTICE, "Failed to match or create contact for $submitter:", $e->getMessage());
 
           $stats['error'][] = [
             'is_error' => 1,
-            'error_message' => 'Failed to match or create contact for ' . $event_data->getWebUserId() . ': ' . $e->getMessage(),
+            'error_message' => "Failed to match or create contact for $submitter: " . $e->getMessage(),
             'params' => $contactParams,
           ];
 
@@ -248,7 +289,7 @@ class CRM_Integration_Process {
           // In dryrun mode, matchContact() skips createContact() and returns NULL for
           // rows that would otherwise create a new contact. Report accurately instead
           // of flagging as an error.
-          bbscript_log(LL::NOTICE, 'Dryrun: would create new contact for web_user_id=' . $event_data->getWebUserId());
+          bbscript_log(LL::NOTICE, "Dryrun: would create new contact for $submitter");
           $stats['dryrun_skips'][] = $row->id;
           continue;
         }
@@ -265,11 +306,14 @@ class CRM_Integration_Process {
         continue;
       }
 
-      // create email address if it doesn't already exist
+      // create email address if it doesn't already exist. createContactEmail()
+      // requires a string, and the TypeError from a NULL email isn't caught below.
       try {
-        $this->doOrDry(function() use ($cid, $event_data) {
-          CRM_NYSS_BAO_Integration_Website::createContactEmail($cid, $event_data->getEmail());
-        }, "CRM_NYSS_BAO_Integration_Website::updateEmail");
+        if (!empty($event_data->getEmail())) {
+          $this->doOrDry(function() use ($cid, $event_data) {
+            CRM_NYSS_BAO_Integration_Website::createContactEmail($cid, $event_data->getEmail());
+          }, "CRM_NYSS_BAO_Integration_Website::updateEsmail");
+        }
       }
       catch (Exception $e) {
         bbscript_log(LL::WARN, "An unexpected error occurred while updating ");
@@ -422,6 +466,7 @@ class CRM_Integration_Process {
       'unprocessed' => count($stats['unprocessed']),
       'dryrun_skips' => count($stats['dryrun_skips']),
       'error' => count($stats['error']),
+      'dropped' => count($stats['dropped']),
     ];
 
     bbscript_log(LL::NOTICE, "Processing stats:", $counts);
@@ -432,6 +477,7 @@ class CRM_Integration_Process {
       bbscript_log(LL::NOTICE, "Unprocessed:", $stats['unprocessed']);
       bbscript_log(LL::NOTICE, "Dry Run Skips:", $stats['dryrun_skips']);
       bbscript_log(LL::NOTICE, "Errors:", $stats['error']);
+      bbscript_log(LL::NOTICE, "Dropped:", $stats['dropped']);
     }
   }//run
 
@@ -459,25 +505,30 @@ class CRM_Integration_Process {
   }
 
   public function archiveError($row, ?CRM_NYSS_BAO_Integration_WebsiteEventInterface $web_event = null, string $message = ''): void {
-    $this->archive($row, $web_event, $message, FALSE);
+    $this->archive($row, $web_event, $message, CRM_NYSS_BAO_Integration_Website::ARCHIVE_STATUS_ERROR);
   }
 
   public function archiveSuccess($row, ?CRM_NYSS_BAO_Integration_WebsiteEventInterface $web_event = null, string $message = ''): void {
-    $this->archive($row, $web_event, $message);
+    $this->archive($row, $web_event, $message, CRM_NYSS_BAO_Integration_Website::ARCHIVE_STATUS_PROCESSED);
   }
 
-  public function archive($row, ?CRM_NYSS_BAO_Integration_WebsiteEventInterface $web_event = NULL, string $message = '', $success = true): void {
+  /**
+   * @param string $status one of the CRM_NYSS_BAO_Integration_Website::ARCHIVE_STATUS_*
+   *   constants; "error" goes to the archive_error table, others to archive.
+   */
+  public function archive($row, ?CRM_NYSS_BAO_Integration_WebsiteEventInterface $web_event = NULL, string $message = '', string $status = CRM_NYSS_BAO_Integration_Website::ARCHIVE_STATUS_PROCESSED): void {
 
     if (!$this->optlist['archive']) {
       return;
     } // archive flag not set... don't do it
 
+    $success = ($status !== CRM_NYSS_BAO_Integration_Website::ARCHIVE_STATUS_ERROR);
     $table = ($success) ? 'archive' : 'archive_error';
 
     try {
-      bbscript_log(LL::DEBUG, 'Archiving record to '.$table.' table: ' . $message);
-      $this->doOrDry(function() use ($web_event, $row, $success) {
-        CRM_NYSS_BAO_Integration_Website::archiveRecord($this->intDB, $row, $web_event, (isset($web_event)) ? $web_event->getEventInfo() : null, $success);
+      bbscript_log(LL::DEBUG, 'Archiving record to '.$table.' table (' . $status . '): ' . $message);
+      $this->doOrDry(function() use ($web_event, $row, $success, $status, $message) {
+        CRM_NYSS_BAO_Integration_Website::archiveRecord($this->intDB, $row, $web_event, (isset($web_event)) ? $web_event->getEventInfo() : null, $success, $status, $message);
       }, "CRM_NYSS_BAO_Integration_Website::archiveRecord");
     }
     catch (Exception $e) {

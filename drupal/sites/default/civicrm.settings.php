@@ -329,6 +329,10 @@ $prefs['errorhandler_slack_url'] = get_config_value($bbcfg, 'errorhandler.slack.
 $prefs['errorhandler_slack_channel'] = get_config_value($bbcfg, 'errorhandler.slack.channel', 'civicrm-notices');
 $prefs['errorhandler_slack_title'] = get_config_value($bbcfg, 'errorhandler.slack.title', 'Notice from CRM');
 
+// Webintegration extension settings
+// website form_ids that are contact forms (comma-separated) - NYSS #18128
+$prefs['webintegration_contact_form_ids'] = get_config_value($bbcfg, 'website.contact_form_ids', 'senator_contact_webform');
+
 // Mosaico extension settings
 $prefs['mosaico_custom_templates_dir'] = "$approot/civicrm/custom/mosaico";
 $prefs['mosaico_custom_templates_url'] = 'sites/all/mosaico';

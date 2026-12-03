@@ -35,7 +35,7 @@
       </form>
     </div>
   </details>
-  <table id="newcontacts-selector" class="contact-activity-selector-{$context}" style="width: 100%;">
+  <table id="newcontacts-selector" class="contact-newcontacts-selector-{$context}" style="width: 100%;">
     <thead>
     <tr>
       <th class='crm-contact-newcontacts_contact'>{ts}Contact{/ts}</th>
