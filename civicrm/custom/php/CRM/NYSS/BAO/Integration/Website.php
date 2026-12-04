@@ -1341,39 +1341,6 @@ class CRM_NYSS_BAO_Integration_Website
 
 
   /*
-   * store basic details about the event in the activity log
-   */
-  static function storeActivityLog($cid, $type, $date, $details, $data)
-  {
-    //CRM_Core_Error::debug_var('storeActivityLog', $type);
-
-    $params = [1 => [$details, 'String']];
-    $template = "INSERT INTO nyss_web_activity (contact_id, type, created_date, details, data)
-            VALUES (:values)";
-
-    $values = [
-      $cid,
-      $type,
-      $date,
-      $details,
-      $data
-    ];
-
-    // Escape and Quote Values
-    $data = array_map(function($value) {
-      return "'" . CRM_Core_DAO::escapeString($value) . "'";
-    }, $values);
-
-    $replacements = [
-      ':values' => implode(", ", $data),
-    ];
-
-    $sql = strtr($template, $replacements);
-    CRM_Core_DAO::executeQuery($sql);
-  } //storeActivityLog()
-
-
-  /*
    * archive the accumulator record and then delete from accumulator
    *
    * $status (one of the ARCHIVE_STATUS_* constants) and $message are stored in

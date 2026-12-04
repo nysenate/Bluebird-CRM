@@ -349,8 +349,14 @@ class CRM_Integration_Process {
           //if (!$skipActivityLog) {
           bbscript_log(LL::DEBUG, "Storing activity log record; cid=$cid; type=$activity_type");
           $this->doOrDry(function() use ($cid, $activity_type, $event_data, $activity_details, $activity_data) {
-            CRM_NYSS_BAO_Integration_Website::storeActivityLog($cid, $activity_type, $event_data->getCreatedAt(), $activity_details, $activity_data);
-          }, "CRM_NYSS_BAO_Integration_Website::storeActivityLog");
+            \Civi\Api4\NyssWebActivity::create(FALSE)
+              ->addValue('contact_id', $cid)
+              ->addValue('type', $activity_type)
+              ->addValue('created_date', $event_data->getCreatedAt())
+              ->addValue('details', $activity_details)
+              ->addValue('data', $activity_data)
+              ->execute();
+          }, 'NyssWebActivity::create');
           //}
 
           //archive rows by ID
