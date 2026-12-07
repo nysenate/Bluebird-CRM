@@ -164,8 +164,12 @@ function get_bluebird_instance_config($instance = null, $filename = null)
   }
 
   $base_domain = isset($s_bbcfg['base.domain']) ? $s_bbcfg['base.domain'] : $default_base_domain;
-  $data_dirname = isset($s_bbcfg['data.dirname']) ? $s_bbcfg['data.dirname'] : $shortname;
+  // set base scheme 1st based on request, then by config. fallback to http.
+  $base_scheme = (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off')
+    ? 'https'
+    : ($s_bbcfg['base.scheme'] ?? 'http');
 
+  $data_dirname = isset($s_bbcfg['data.dirname']) ? $s_bbcfg['data.dirname'] : $shortname;
   $db_url = 'mysql://'.$s_bbcfg['db.user'].':'.$s_bbcfg['db.pass'].'@'.$s_bbcfg['db.host'];
   if (!empty($s_bbcfg['db.port'])) {
     $db_url .= ':'.$s_bbcfg['db.port'];
@@ -193,6 +197,7 @@ function get_bluebird_instance_config($instance = null, $filename = null)
   $s_bbcfg['log_db_url'] = $log_db_url;
   $s_bbcfg['base_dir'] = BASE_DIR;
   $s_bbcfg['base_domain'] = $base_domain;
+  $s_bbcfg['base_scheme'] = $base_scheme;
   $s_bbcfg['data_dirname'] = $data_dirname;
   $s_bbcfg['servername'] = "$shortname$base_domain";
   $s_bbcfg['shortname'] = $shortname;
