@@ -1,0 +1,105 @@
+<?php
+/*
+ +--------------------------------------------------------------------+
+ | Copyright CiviCRM LLC. All rights reserved.                        |
+ |                                                                    |
+ | This work is published under the GNU AGPLv3 license with some      |
+ | permitted exceptions and without any warranty. For full license    |
+ | and copyright information, see https://civicrm.org/licensing       |
+ +--------------------------------------------------------------------+
+ */
+
+/**
+ *
+ * @package CRM
+ * @copyright CiviCRM LLC https://civicrm.org/licensing
+ */
+
+/**
+ * Form helper class for an OpenID object.
+ */
+class CRM_Contact_Form_Inline_OpenID extends CRM_Contact_Form_Inline {
+  use CRM_Contact_Form_Edit_OpenIDBlockTrait;
+  use CRM_Contact_Form_ContactFormTrait;
+
+  /**
+   * Is this the contact summary edit screen.
+   *
+   * @var bool
+   */
+  protected bool $isContactSummaryEdit = FALSE;
+
+  /**
+   * Ims of the contact that is been viewed.
+   * @var array
+   */
+  private $_openids = [];
+
+  /**
+   * No of openid blocks for inline edit.
+   * @var int
+   */
+  private $_blockCount = 6;
+
+  /**
+   * Call preprocess.
+   */
+  public function preProcess() {
+    parent::preProcess();
+    // Get all the existing ims , The array historically starts
+    // with 1 not 0.
+    $this->_openids = $this->getExistingOpenIDsReIndexed();
+  }
+
+  /**
+   * Build the form object elements for openID object.
+   */
+  public function buildQuickForm() {
+    parent::buildQuickForm();
+
+    $totalBlocks = $this->calculateAndAssignBlockCounts(count($this->_openids), $this->_blockCount);
+
+    for ($blockId = 1; $blockId < $totalBlocks; $blockId++) {
+      $this->addOpenIDBlockFields($blockId);
+    }
+
+    $this->addFormRule(['CRM_Contact_Form_Inline_OpenID', 'formRule']);
+  }
+
+  /**
+   * Global validation rules for the form.
+   *
+   * @param array $fields
+   *   Posted values of the form.
+   * @param array $errors
+   *   List of errors to be posted back to the form.
+   *
+   * @return array
+   */
+  public static function formRule($fields, $errors) {
+    return self::validatePrimaryBlock($fields, 'openid');
+  }
+
+  /**
+   * Set defaults for the form.
+   *
+   * @return array
+   */
+  public function setDefaultValues(): array {
+    return $this->setBlockDefaultValues($this->_openids, 'openid', $this->_blockCount, CRM_Core_BAO_LocationType::getDefault()->id);
+  }
+
+  /**
+   * Process the form.
+   */
+  public function postProcess(): void {
+    $params = $this->getSubmittedValues();
+
+    $this->mergeExistingBlockIds($params, $this->_openids, 'openid');
+    $this->saveOpenIDs($params['openid']);
+
+    $this->log();
+    $this->response();
+  }
+
+}

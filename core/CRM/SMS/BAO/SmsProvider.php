@@ -1,0 +1,154 @@
+<?php
+/*
+ +--------------------------------------------------------------------+
+ | Copyright CiviCRM LLC. All rights reserved.                        |
+ |                                                                    |
+ | This work is published under the GNU AGPLv3 license with some      |
+ | permitted exceptions and without any warranty. For full license    |
+ | and copyright information, see https://civicrm.org/licensing       |
+ +--------------------------------------------------------------------+
+ */
+
+use Civi\Core\Event\PreEvent;
+
+/**
+ *
+ * @package CRM
+ * @copyright CiviCRM LLC https://civicrm.org/licensing
+ */
+class CRM_SMS_BAO_SmsProvider extends CRM_SMS_DAO_SmsProvider implements \Civi\Core\HookInterface {
+
+  /**
+   * @return int
+   */
+  public static function activeProviderCount(): int {
+    return (int) CRM_Core_DAO::singleValueQuery('SELECT count(id) FROM civicrm_sms_provider WHERE is_active = 1 AND (domain_id = %1 OR domain_id IS NULL)',
+       [1 => [CRM_Core_Config::domainID(), 'Positive']]);
+  }
+
+  /**
+   * Retrieves the list of providers from the database.
+   *
+   * $selectArr array of coloumns to fetch
+   * $getActive boolean to get active providers
+   *
+   * @param null $selectArr
+   * @param null $filter
+   * @param bool $getActive
+   * @param string $orderBy
+   *
+   * @return array
+   */
+  public static function getProviders($selectArr = NULL, $filter = NULL, $getActive = TRUE, $orderBy = 'id') {
+
+    $providers = [];
+    $temp = [];
+    $dao = new CRM_SMS_DAO_SmsProvider();
+    if ($filter && !array_key_exists('is_active', $filter) && $getActive) {
+      $dao->is_active = 1;
+    }
+    if ($filter && is_array($filter)) {
+      foreach ($filter as $key => $value) {
+        $dao->$key = $value;
+      }
+    }
+    if ($selectArr && is_array($selectArr)) {
+      $select = implode(',', $selectArr);
+      $dao->selectAdd($select);
+    }
+    $dao->whereAdd("(domain_id = " . CRM_Core_Config::domainID() . " OR domain_id IS NULL)");
+    $dao->orderBy($orderBy);
+    $dao->find();
+    while ($dao->fetch()) {
+      CRM_Core_DAO::storeValues($dao, $temp);
+      $providers[$dao->id] = $temp;
+    }
+    return $providers;
+  }
+
+  public static function self_hook_civicrm_pre(PreEvent $event): void {
+    if ($event->action === 'create' && !array_key_exists('domain_id', $event->params)) {
+      $event->params['domain_id'] = CRM_Core_Config::domainID();
+    }
+  }
+
+  /**
+   * Create or Update an SMS provider
+   *
+   * @param array $params
+   * @return CRM_SMS_BAO_SmsProvider
+   * @deprecated
+   */
+  public static function create($params) {
+    CRM_Core_Error::deprecatedFunctionWarning('writeRecord');
+    return self::writeRecord($params);
+  }
+
+  /**
+   * @deprecated - this bypasses hooks.
+   * @param int $id
+   * @param bool $is_active
+   * @return bool
+   */
+  public static function setIsActive($id, $is_active) {
+    CRM_Core_Error::deprecatedFunctionWarning('writeRecord');
+    return CRM_Core_DAO::setFieldValue('CRM_SMS_DAO_SmsProvider', $id, 'is_active', $is_active);
+  }
+
+  /**
+   * @param int $providerID
+   *
+   * @throws CRM_Core_Exception
+   *
+   * @deprecated
+   */
+  public static function del($providerID) {
+    CRM_Core_Error::deprecatedFunctionWarning('deleteRecord');
+    if (!$providerID) {
+      throw new CRM_Core_Exception(ts('Invalid value passed to delete function.'));
+    }
+    static::deleteRecord(['id' => $providerID]);
+  }
+
+  /**
+   * @param int $providerID
+   * @param string|null $returnParam
+   * @param string|null $returnDefaultString
+   *
+   * @return mixed
+   */
+  public static function getProviderInfo($providerID, $returnParam = NULL, $returnDefaultString = NULL) {
+
+    if (!isset(\Civi::$statics[__CLASS__ . __FUNCTION__][$providerID])) {
+
+      $providerInfo = [];
+
+      $dao = new CRM_SMS_DAO_SmsProvider();
+      $dao->id = $providerID;
+      if ($dao->find(TRUE)) {
+        CRM_Core_DAO::storeValues($dao, $providerInfo);
+        $inputLines = explode("\n", $providerInfo['api_params']);
+        $inputVals = [];
+        foreach ($inputLines as $value) {
+          if ($value) {
+            list($key, $val) = explode("=", $value);
+            $inputVals[trim($key)] = trim($val);
+          }
+        }
+        $providerInfo['api_params'] = $inputVals;
+
+        // Replace the api_type ID with the string value
+        $apiTypes = CRM_Core_OptionGroup::values('sms_api_type');
+        $apiTypeId = $providerInfo['api_type'];
+        $providerInfo['api_type'] = $apiTypes[$apiTypeId] ?? $apiTypeId;
+      }
+      \Civi::$statics[__CLASS__ . __FUNCTION__][$providerID] = $providerInfo;
+    }
+
+    if ($returnParam) {
+      return \Civi::$statics[__CLASS__ . __FUNCTION__][$providerID][$returnParam] ?? $returnDefaultString;
+    }
+    return \Civi::$statics[__CLASS__ . __FUNCTION__][$providerID];
+  }
+
+}

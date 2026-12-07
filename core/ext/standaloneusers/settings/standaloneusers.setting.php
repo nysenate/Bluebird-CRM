@@ -1,0 +1,120 @@
+<?php
+use CRM_Standaloneusers_ExtensionUtil as E;
+
+return [
+  'standaloneusers_allow_public_registration' => [
+    'name' => 'standaloneusers_allow_public_registration',
+    'group' => 'standaloneusers',
+    'type' => 'Boolean',
+    'title' => E::ts('Users Can Register'),
+    'description' => E::ts('Allow public user registration.'),
+    'default' => FALSE,
+    'html_type' => 'toggle',
+    'is_domain' => 1,
+    'is_contact' => 0,
+  ],
+  'standaloneusers_session_max_lifetime' => [
+    'name' => 'standaloneusers_session_max_lifetime',
+    'group' => 'standaloneusers',
+    'type' => 'Integer',
+    'title' => E::ts('Maximum Session Lifetime'),
+    'description' => E::ts('Duration (in minutes) until a user session expires'),
+    // 24 days (= Drupal default)
+    'default' => 24 * 24 * 60,
+    'html_type' => 'number',
+    'is_domain' => 1,
+    'is_contact' => 0,
+  ],
+  'standalone_session_gc_probability' => [
+    'name' => 'standalone_session_gc_probability',
+    'group' => 'standaloneusers',
+    'type' => 'Integer',
+    'title' => E::ts('Session Cleanup'),
+    'description' => E::ts('On what percentage of ordinary requests should session cleanup run? Set to -1 to use server default'),
+    'help_text' => [
+      E::ts('Session cleanup should be run periodically. This can be done on a certain percentage of ordinary web requests, or you can set to 0 and use a dedicated scheduled job.'),
+    ],
+    'help_doc_url' => [
+      'url' => 'https://www.php.net/manual/en/session.configuration.php#ini.session.gc-probability',
+      'text' => E::ts('See PHP documentation'),
+    ],
+    'default' => 10,
+    'html_type' => 'number',
+    'html_attributes' => [
+      'step' => 1,
+      'min' => -1,
+      'max' => 100,
+    ],
+    'is_domain' => 1,
+    'is_contact' => 0,
+    // show lower down the page - most admins wont need to change this
+    'settings_pages' => ['standaloneusers' => ['weight' => 5000]],
+  ],
+  // Example value: 'TOTP', not 'Civi\Standalone\MFA\TOTP'
+  'standalone_mfa_enabled' => [
+    'name' => 'standalone_mfa_enabled',
+    'group' => 'standaloneusers',
+    'type' => 'Array',
+    'title' => E::ts('Multi-Factor Authentication classes'),
+    'description' => E::ts('Choose which multi-factor options are required/accepted. Leave blank to disable MFA. TOTP is Time-based One-Time Password which requires an authenticator app to provide a code.'),
+    'default' => '',
+    'is_domain' => 1,
+    'is_contact' => 0,
+    'html_type' => 'select',
+    'html_attributes' => [
+      'class' => 'crm-select2',
+      'multiple' => 1,
+    ],
+    'pseudoconstant' => ['callback' => '\\Civi\\Standalone\\MFA\\Base::getMFAclasses'],
+  ],
+  'standalone_mfa_remember' => [
+    'name' => 'standalone_mfa_remember',
+    'group' => 'standaloneusers',
+    'type' => 'Integer',
+    'title' => E::ts('Remember this device expiry (days)'),
+    'description' => E::ts('How many days should ‘remember this device’ allow a user to bypass MFA? Use zero to disable this feature.'),
+    'default' => '',
+    'is_domain' => 1,
+    'is_contact' => 0,
+    'html_type' => 'number',
+    'html_attributes' => [
+      'min' => 0,
+      'max' => 31,
+    ],
+  ],
+  'standalone_favicon' => [
+    'name' => 'standalone_favicon',
+    'group' => 'standaloneusers',
+    'type' => 'File',
+    'file_is_public' => TRUE,
+    'title' => ts('Site Favicon'),
+    'help_text' => [
+      E::ts('Upload a logo or icon to represent this site in the browser tab.'),
+      E::ts('For best results, use a small, square image (512x512 pixels or less) with a transparent background. PNG file format is recommended. Other formats may work depending on your site configuration.'),
+    ],
+    'default' => NULL,
+    'validate_callback' => ['Civi\\Standalone\\Utils', 'validateFavicon'],
+    'is_domain' => 1,
+    'is_contact' => 0,
+    'html_type' => 'file',
+    'settings_pages' => ['display' => ['section' => 'theme', 'weight' => 120]],
+  ],
+  'standalone_timezone_default' => [
+    'name' => 'standalone_timezone_default',
+    'group' => 'standaloneusers',
+    'type' => 'String',
+    'default' => date_default_timezone_get(),
+    'html_type' => 'select',
+    'html_attributes' => [
+      'class' => 'huge crm-select2',
+    ],
+    'title' => E::ts('System Timezone'),
+    'is_domain' => 1,
+    'is_contact' => 0,
+    'description' => E::ts('Timezone for anonymous users and for user accounts using the default timezone.'),
+    'pseudoconstant' => [
+      'callback' => ['CRM_Standaloneusers_BAO_User', 'getTimeZones'],
+    ],
+    'settings_pages' => ['date' => ['section' => 'calendar', 'weight' => 0]],
+  ],
+];

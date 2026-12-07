@@ -1,0 +1,63 @@
+{htxt id='field_name'}
+  {capture assign="ltURL"}{crmURL p="civicrm/admin/locationType" q="reset=1"}{/capture}
+  <p>
+    {ts}Choose the field to add to the profile.{/ts}<br/>
+    <strong>{ts}Restrictions:{/ts}</strong><br/>
+    {ts}Only one field of each communication type (EG. phone) can use the primary location type.{/ts}
+  </p>
+  <p>
+    {ts 1=$ltURL}When you choose the primary location type the collected data will use the default location type from the <a href="%1">Location types</a> setup.{/ts}
+  </p>
+{/htxt}
+
+
+{htxt id='label'}
+  <p>
+    {ts}The field label displayed on the form (over-ride the default field label here, if desired).{/ts}
+  </p>
+{/htxt}
+
+
+{htxt id='is_multi_summary'}
+  <p>
+    {ts}Fields which are part of a custom data set that supports multiple records will be listed below the standard single-record fields when in profile edit view. Use this option to determine which fields you want displayed in that listing{/ts}
+  </p>
+{/htxt}
+
+
+{htxt id='is_required'}
+  <p>
+    {ts}Are users required to complete this field?{/ts}
+  </p>
+{/htxt}
+
+
+{htxt id='is_view'}
+  <p>
+    {ts}If checked, users can view but not edit this field.{/ts}
+  </p>
+  <p>
+    {ts}NOTE: View Only fields can not be included in Profile Search forms.{/ts}
+  </p>
+{/htxt}
+
+
+{htxt id='help_pre'}
+  <p>
+    {ts}Explanatory text displayed to users for this field (can include HTML formatting tags).{/ts}
+  </p>
+{/htxt}
+
+
+{htxt id='weight'}
+  <p>
+    {ts}Weight controls the order in which fields are displayed within a profile. Enter a positive or negative integer - lower numbers are displayed ahead of higher numbers. Note: The field order will not respect non-multi fields interspersed with multi record fields in edit mode.{/ts}
+  </p>
+{/htxt}
+
+
+{htxt id='is_active'}
+  <p>
+    {ts}Disable this option to remove the field from the profile without deleting it.{/ts}
+  </p>
+{/htxt}
