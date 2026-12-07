@@ -1472,7 +1472,7 @@ class CRM_Contact_BAO_Query {
         // make sure there is only one element
         // this is used when we are running under smog and need to know
         // how the contact was added (CRM-1203)
-        $groups = (array) CRM_Utils_Array::value($this->_paramLookup['group'][0][1], $this->_paramLookup['group'][0][2], $this->_paramLookup['group'][0][2]);
+        $groups = (array) ($this->_paramLookup['group'][0][2][$this->_paramLookup['group'][0][1]] ?? $this->_paramLookup['group'][0][2]);
         if ((count($this->_paramLookup['group']) == 1) &&
           (count($groups) == 1)
         ) {
@@ -2045,7 +2045,7 @@ class CRM_Contact_BAO_Query {
       case 'prox_country_id':
       case 'prox_geo_code_1':
       case 'prox_geo_code_2':
-            // handled by the proximity_distance clause
+        // handled by the proximity_distance clause
         return;
 
       default:
@@ -3276,42 +3276,40 @@ WHERE  $smartGroupClause
     // for entities other than contact
     if ($useAllTagTypes && $useAllTagTypes[2]) {
       $this->_tables[$etTable] = $this->_whereTables[$etTable]
-        = " LEFT JOIN civicrm_entity_tag {$etTable} ON ( {$etTable}.entity_id = contact_a.id)
+        = " LEFT JOIN civicrm_entity_tag {$etTable} ON ( {$etTable}.entity_id = contact_a.id AND {$etTable}.entity_table = 'civicrm_contact')
             LEFT JOIN civicrm_tag {$tTable} ON ( {$etTable}.tag_id = {$tTable}.id  )";
 
       // search tag in cases
+      $caseContactTable = '`civicrm_case_contact-' . uniqid() . '`';
+      $caseTable = '`civicrm_case-' . uniqid() . '`';
       $etCaseTable = '`civicrm_entity_case_tag-' . uniqid() . '`';
       $tCaseTable = '`civicrm_case_tag-' . uniqid() . '`';
       $this->_tables[$etCaseTable] = $this->_whereTables[$etCaseTable]
-        = " LEFT JOIN civicrm_case_contact ON civicrm_case_contact.contact_id = contact_a.id
-            LEFT JOIN civicrm_case
-            ON (civicrm_case_contact.case_id = civicrm_case.id
-                AND civicrm_case.is_deleted = 0 )
-            LEFT JOIN civicrm_entity_tag {$etCaseTable} ON ( {$etCaseTable}.entity_table = 'civicrm_case' AND {$etCaseTable}.entity_id = civicrm_case.id )
+        = " LEFT JOIN civicrm_case_contact {$caseContactTable} ON {$caseContactTable}.contact_id = contact_a.id
+            LEFT JOIN civicrm_case {$caseTable}
+            ON ({$caseContactTable}.case_id = {$caseTable}.id
+                AND {$caseTable}.is_deleted = 0 )
+            LEFT JOIN civicrm_entity_tag {$etCaseTable} ON ( {$etCaseTable}.entity_table = 'civicrm_case' AND {$etCaseTable}.entity_id = {$caseTable}.id )
             LEFT JOIN civicrm_tag {$tCaseTable} ON ( {$etCaseTable}.tag_id = {$tCaseTable}.id  )";
       // search tag in activities
+      $actContactTable = '`civicrm_activity_contact-' . uniqid() . '`';
+      $actTable = '`civicrm_activity-' . uniqid() . '`';
       $etActTable = '`civicrm_entity_act_tag-' . uniqid() . '`';
       $tActTable = '`civicrm_act_tag-' . uniqid() . '`';
       $activityContacts = CRM_Activity_BAO_ActivityContact::buildOptions('record_type_id', 'validate');
       $targetID = CRM_Utils_Array::key('Activity Targets', $activityContacts);
 
-      //NYSS 7770 --- FIXED IN CORE WITH https://github.com/civicrm/civicrm-core/pull/36627
-      $this->_tables[$etActTable] =
-        $this->_whereTables[$etActTable] =
-        " LEFT JOIN civicrm_activity_contact all_tag_types
-            ON all_tag_types.contact_id = contact_a.id
-            AND all_tag_types.record_type_id = {$targetID}
-          LEFT JOIN civicrm_activity all_tag_types_act
-            ON all_tag_types_act.id = all_tag_types.activity_id
-            AND all_tag_types_act.is_deleted = 0
-          LEFT JOIN civicrm_entity_tag as {$etActTable}
-            ON {$etActTable}.entity_table = 'civicrm_activity'
-            AND {$etActTable}.entity_id = all_tag_types_act.id
-          LEFT JOIN civicrm_tag {$tActTable}
-            ON {$etActTable}.tag_id = {$tActTable}.id ";
+      $this->_tables[$etActTable] = $this->_whereTables[$etActTable]
+        = " LEFT JOIN civicrm_activity_contact {$actContactTable}
+            ON ( {$actContactTable}.contact_id = contact_a.id AND {$actContactTable}.record_type_id = {$targetID} )
+            LEFT JOIN civicrm_activity {$actTable}
+            ON ( {$actTable}.id = {$actContactTable}.activity_id
+            AND {$actTable}.is_deleted = 0 )
+            LEFT JOIN civicrm_entity_tag as {$etActTable} ON ( {$etActTable}.entity_table = 'civicrm_activity' AND {$etActTable}.entity_id = {$actTable}.id )
+            LEFT JOIN civicrm_tag {$tActTable} ON ( {$etActTable}.tag_id = {$tActTable}.id  )";
 
       $this->_where[$grouping][] = "({$tTable}.name $op '" . $escapedValue . "' OR {$tCaseTable}.name $op '" . $escapedValue . "' OR {$tActTable}.name $op '" . $escapedValue . "')";
-      $this->_qill[$grouping][] = ts('Tag %1 %2', [1 => $tagTypesText[2], 2 => $op]) . ' ' . $value;
+      $this->_qill[$grouping][] = ts('Tag %1 %2', [1 => $tagTypesText[2] ?? '', 2 => $op]) . ' ' . $value;
     }
     else {
       $etTable = '`civicrm_entity_tag-' . uniqid() . "`";
@@ -3376,30 +3374,29 @@ WHERE  $smartGroupClause
         = " LEFT JOIN civicrm_entity_tag {$etTable} ON ( {$etTable}.entity_id = contact_a.id  AND {$etTable}.entity_table = 'civicrm_contact') ";
 
       // search tag in cases
+      $caseContactTable = "`civicrm_case_contact-" . uniqid() . "`";
+      $caseTable = "`civicrm_case-" . uniqid() . "`";
       $etCaseTable = "`civicrm_entity_case_tag-" . uniqid() . "`";
       $activityContacts = CRM_Activity_BAO_ActivityContact::buildOptions('record_type_id', 'validate');
       $targetID = CRM_Utils_Array::key('Activity Targets', $activityContacts);
 
       $this->_tables[$etCaseTable] = $this->_whereTables[$etCaseTable]
-        = " LEFT JOIN civicrm_case_contact ON civicrm_case_contact.contact_id = contact_a.id
-            LEFT JOIN civicrm_case
-            ON (civicrm_case_contact.case_id = civicrm_case.id
-                AND civicrm_case.is_deleted = 0 )
-            LEFT JOIN civicrm_entity_tag {$etCaseTable} ON ( {$etCaseTable}.entity_table = 'civicrm_case' AND {$etCaseTable}.entity_id = civicrm_case.id ) ";
+        = " LEFT JOIN civicrm_case_contact {$caseContactTable} ON {$caseContactTable}.contact_id = contact_a.id
+            LEFT JOIN civicrm_case {$caseTable}
+            ON ({$caseContactTable}.case_id = {$caseTable}.id
+                AND {$caseTable}.is_deleted = 0 )
+            LEFT JOIN civicrm_entity_tag {$etCaseTable} ON ( {$etCaseTable}.entity_table = 'civicrm_case' AND {$etCaseTable}.entity_id = {$caseTable}.id ) ";
       // search tag in activities
+      $actContactTable = "`civicrm_activity_contact-" . uniqid() . "`";
+      $actTable = "`civicrm_activity-" . uniqid() . "`";
       $etActTable = "`civicrm_entity_act_tag-" . uniqid() . "`";
-      //NYSS 7770 --- FIXED IN CORE WITH https://github.com/civicrm/civicrm-core/pull/36627
-      $this->_tables[$etActTable] =
-        $this->_whereTables[$etActTable] =
-        " LEFT JOIN civicrm_activity_contact all_tag_types
-            ON all_tag_types.contact_id = contact_a.id
-            AND all_tag_types.record_type_id = {$targetID}
-          LEFT JOIN civicrm_activity all_tag_types_act
-            ON all_tag_types_act.id = all_tag_types.activity_id
-            AND all_tag_types_act.is_deleted = 0
-          LEFT JOIN civicrm_entity_tag as {$etActTable}
-            ON {$etActTable}.entity_table = 'civicrm_activity'
-            AND {$etActTable}.entity_id = all_tag_types_act.id ";
+      $this->_tables[$etActTable] = $this->_whereTables[$etActTable]
+        = " LEFT JOIN civicrm_activity_contact {$actContactTable}
+            ON ( {$actContactTable}.contact_id = contact_a.id AND {$actContactTable}.record_type_id = {$targetID} )
+            LEFT JOIN civicrm_activity {$actTable}
+            ON ( {$actTable}.id = {$actContactTable}.activity_id
+            AND {$actTable}.is_deleted = 0 )
+            LEFT JOIN civicrm_entity_tag as {$etActTable} ON ( {$etActTable}.entity_table = 'civicrm_activity' AND {$etActTable}.entity_id = {$actTable}.id ) ";
 
       // CRM-10338
       if (in_array($op, ['IS NULL', 'IS NOT NULL', 'IS EMPTY', 'IS NOT EMPTY'])) {
@@ -3440,6 +3437,11 @@ WHERE  $smartGroupClause
    */
   public function notes(&$values) {
     [$name, $op, $value, $grouping, $wildcard] = $values;
+
+    if (is_array($value) && in_array(key($value), CRM_Core_DAO::acceptedSQLOperators(), TRUE)) {
+      $op = key($value);
+      $value = $value[$op];
+    }
 
     $noteOptionValues = $this->getWhereValues('note_option', $grouping);
     $noteOption = $noteOptionValues['2'] ?? '6';
@@ -3692,6 +3694,11 @@ WHERE  $smartGroupClause
   public function street_address(&$values) {
     [$name, $op, $value, $grouping] = $values;
 
+    if (is_array($value) && in_array(key($value), CRM_Core_DAO::acceptedSQLOperators(), TRUE)) {
+      $op = key($value);
+      $value = $value[$op];
+    }
+
     if (!$op) {
       $op = 'LIKE';
     }
@@ -3724,6 +3731,11 @@ WHERE  $smartGroupClause
    */
   public function street_number(&$values) {
     [$name, $op, $value, $grouping, $wildcard] = $values;
+
+    if (is_array($value) && in_array(key($value), CRM_Core_DAO::acceptedSQLOperators(), TRUE)) {
+      $op = key($value);
+      $value = $value[$op];
+    }
 
     if (!$op) {
       $op = '=';
@@ -3872,20 +3884,26 @@ WHERE  $smartGroupClause
    * @param array $values
    * @param null $status
    *
-   * @return string
+   * @return string|null
    */
   public function locationType(&$values, $status = NULL) {
     [$name, $op, $value, $grouping, $wildcard] = $values;
 
     if (is_array($value)) {
-      $this->_where[$grouping][] = 'civicrm_address.location_type_id IN (' . implode(',', $value) . ')';
+      $locationTypeIDs = CRM_Core_BAO_Query::cleanIDs($value);
+      if (!$locationTypeIDs) {
+        return NULL;
+      }
+      $this->_where[$grouping][] = 'civicrm_address.location_type_id IN (' . implode(',', $locationTypeIDs) . ')';
       $this->_tables['civicrm_address'] = 1;
       $this->_whereTables['civicrm_address'] = 1;
 
       $locationType = CRM_Core_DAO_Address::buildOptions('location_type_id');
       $names = [];
-      foreach ($value as $id) {
-        $names[] = $locationType[$id];
+      foreach ($locationTypeIDs as $id) {
+        if (isset($locationType[$id])) {
+          $names[] = $locationType[$id];
+        }
       }
 
       $this->_primaryLocation = FALSE;
@@ -4256,6 +4274,10 @@ WHERE  $smartGroupClause
     $targetName = $this->getWhereValues('relation_target_name', $grouping);
     $relStatus = $this->getWhereValues('relation_status', $grouping);
     $targetGroup = $this->getWhereValues('relation_target_group', $grouping);
+    if ($targetGroup) {
+      $targetGroup[2] = CRM_Core_BAO_Query::cleanIDs($targetGroup[2]);
+      $targetGroup = $targetGroup[2] ? $targetGroup : NULL;
+    }
 
     $nameClause = $name = NULL;
     if ($targetName) {
@@ -4278,6 +4300,9 @@ WHERE  $smartGroupClause
       $relationType[2] = (array) $relationType[2];
       foreach ($relationType[2] as $relType) {
         $rel = explode('_', $relType);
+        if (!CRM_Utils_Rule::positiveInteger($rel[0])) {
+          continue;
+        }
         self::$_relType = $rel[1];
         $params = ['id' => $rel[0]];
         $typeValues = [];
@@ -4287,7 +4312,7 @@ WHERE  $smartGroupClause
             // if we don't know which end of the relationship we are dealing with we'll create a temp table
             self::$_relType = 'reciprocal';
           }
-          $relTypesIds[] = $rel[0];
+          $relTypesIds[] = (int) $rel[0];
           $relTypes[] = $relType;
         }
       }
@@ -4336,8 +4361,7 @@ WHERE  $smartGroupClause
       //add contacts from static groups
       $this->_tables['civicrm_relationship_group_contact'] = $this->_whereTables['civicrm_relationship_group_contact']
         = " LEFT JOIN civicrm_group_contact civicrm_relationship_group_contact ON civicrm_relationship_group_contact.contact_id = {$groupJoinTable}.{$groupJoinColumn} AND civicrm_relationship_group_contact.status = 'Added'";
-      $groupWhere[] = "( civicrm_relationship_group_contact.group_id IN  (" .
-        implode(",", $targetGroup[2]) . ") ) ";
+      $groupWhere[] = '( civicrm_relationship_group_contact.group_id IN (' . implode(',', $targetGroup[2]) . ') ) ';
 
       //add contacts from saved searches
       $ssWhere = $this->addGroupContactCache($targetGroup[2], "civicrm_relationship_group_contact_cache", $groupJoinTable, $op, $groupJoinColumn);
@@ -4451,6 +4475,8 @@ civicrm_relationship.start_date > {$today}
         // this form value was scalar in previous versions of Civi
         $relPermission[2] = [$relPermission[2]];
       }
+      // 0 (no permission) is a valid choice, so the values are validated rather than cleaned.
+      $relPermission[2] = CRM_Utils_Type::escapeAll($relPermission[2], 'Integer');
       $where[$grouping][] = "(civicrm_relationship.is_permission_a_b IN (" . implode(",", $relPermission[2]) . "))";
 
       $allRelationshipPermissions = CRM_Contact_BAO_Relationship::buildOptions('is_permission_a_b');
@@ -5756,6 +5782,7 @@ civicrm_relationship.start_date > {$today}
         return ($dataType === 'Date') ? " $field IS NOT NULL " : " (NULLIF($field, '') IS NOT NULL) ";
 
       case 'RLIKE':
+        $value = $isAlreadyEscaped ? $value : CRM_Core_DAO::escapeString($value);
         return " CAST({$field} AS BINARY) RLIKE BINARY '{$value}' ";
 
       case 'IN':
@@ -6677,6 +6704,14 @@ AND   displayRelType.is_active = 1
     // Is this still required - the above goes off the unique name. Test with things like
     // communication_preferences & prefix_id.
     if (!empty($this->_returnProperties[$field['name']])) {
+      // When a different field is keyed by this non-unique name, that field owns the
+      // return property. A same-named column on another table (e.g.
+      // civicrm_grant.financial_type_id, unique name grant_financial_type_id) must not
+      // match it, or it overwrites the intended select clause with the wrong table.
+      // See dev/core#5344.
+      if ($fieldName !== $field['name'] && isset($this->_fields[$field['name']])) {
+        return FALSE;
+      }
       return TRUE;
     }
     return FALSE;
@@ -7159,7 +7194,11 @@ AND   displayRelType.is_active = 1
     if (substr($fieldName, -4, 4) !== '_low' && substr($fieldName, -5, 5) !== '_high') {
       return FALSE;
     }
-    return !empty($this->getFieldSpec($fieldName));
+    $fieldSpec = $this->getFieldSpec($fieldName);
+    if (empty($fieldSpec)) {
+      return FALSE;
+    }
+    return in_array($fieldSpec['type'] ?? NULL, [CRM_Utils_Type::T_DATE, CRM_Utils_Type::T_DATE + CRM_Utils_Type::T_TIME, CRM_Utils_Type::T_TIMESTAMP], TRUE);
   }
 
   /**
@@ -7195,6 +7234,11 @@ AND   displayRelType.is_active = 1
       // Hack this to fix regression https://lab.civicrm.org/dev/core/issues/1592
       // Not sure the  'right' fix.
       $this->_where[$grouping] = [self::getRelationshipActivePeriodClauses($dates[0], $dates[1], TRUE)];
+      return;
+    }
+
+    if ($fieldName === 'event') {
+      $this->_where[$grouping][] = CRM_Event_BAO_Query::getEventActiveOnClause($dates[0], $dates[1]);
       return;
     }
 
