@@ -976,6 +976,17 @@ function contact_civicrm_pre($op, $objectName, $objectId, &$objectRef) {
     }
     //CRM_Core_Error::debug_var('objectRef after',$objectRef);
   }
+
+  // NYSS #2365 tag civicrm_log entries with the current SOS job ID.
+  // This replaces what was previously done in CRM_Core_BAO_Log::add().
+  if (in_array($op, ['create', 'edit'], TRUE) && $objectName === 'Log' &&
+    ($op === 'create' || isset($objectRef['data']))
+  ) {
+    $jobID = CRM_Core_Session::singleton()->get('jobID');
+    if ($jobID && strpos($objectRef['data'] ?? '', '[Job:') === FALSE) {
+      $objectRef['data'] = ($objectRef['data'] ?? '') . ', [Job: ' . $jobID . ']';
+    }
+  }
 }
 
 function contact_civicrm_check(&$messages) {
