@@ -10,7 +10,6 @@
  */
 
 use Civi\Api4\ActivityContact;
-use Civi\Api4\Contribution;
 
 /**
  *
@@ -37,6 +36,15 @@ class CRM_Activity_BAO_Activity extends CRM_Activity_DAO_Activity {
    * @var array
    */
   public static $_exportableFields = NULL;
+
+  /**
+   * mailStatus
+   *
+   * The status message from any email notifications sent to assigned
+   * contacts.
+   * @var string
+   */
+  public $mailStatus = '';
 
   /**
    * Check if there is absolute minimum of data to add the object.
@@ -298,6 +306,18 @@ class CRM_Activity_BAO_Activity extends CRM_Activity_DAO_Activity {
     }
 
     $action = empty($params['id']) ? 'create' : 'edit';
+
+    $activityAssigned = [];
+    if (!empty($params['notify_assigned_contacts']) && !CRM_Utils_Array::crmIsEmptyArray($params['assignee_contact_id'] ?? [])) {
+      $assigneeContactIds = (array) $params['assignee_contact_id'];
+      $activityAssigned = array_flip($assigneeContactIds);
+      if (!empty($params['id'])) {
+        $assigneeID = CRM_Core_PseudoConstant::getKey('CRM_Activity_BAO_ActivityContact', 'record_type_id', 'Activity Assignees');
+        $assigneeContacts = CRM_Activity_BAO_ActivityContact::getNames($params['id'], $assigneeID);
+        $activityAssigned = array_diff_key($activityAssigned, $assigneeContacts);
+      }
+    }
+
     CRM_Utils_Hook::pre($action, 'Activity', $params['id'] ?? NULL, $params);
 
     $activity->copyValues($params);
@@ -340,7 +360,7 @@ class CRM_Activity_BAO_Activity extends CRM_Activity_DAO_Activity {
       $wheres = [];
       foreach ($activityContacts as $recordTypeID => $contactIDs) {
         if (!empty($contactIDs)) {
-          $wheres[$key] = "(record_type_id = $recordTypeID AND contact_id IN (" . implode(',', $contactIDs) . '))';
+          $wheres[$recordTypeID] = "(record_type_id = $recordTypeID AND contact_id IN (" . implode(',', $contactIDs) . '))';
         }
       }
       $existingArray = empty($wheres) ? [] : CRM_Core_DAO::executeQuery("
@@ -355,11 +375,7 @@ class CRM_Activity_BAO_Activity extends CRM_Activity_DAO_Activity {
 
       foreach ($existingArray as $existingRecords) {
         $recordsToKeep[$existingRecords['id']] = ['contact_id' => $existingRecords['contact_id'], 'record_type_id' => $existingRecords['record_type_id']];
-        unset($activityContacts[$recordTypeID][$existingRecords['contact_id']]);
-        if (empty($activityContacts[$recordTypeID])) {
-          // If we just removed the last one to update then also unset the key.
-          unset($activityContacts[$recordTypeID]);
-        }
+        unset($activityContacts[$existingRecords['record_type_id']][$existingRecords['contact_id']]);
       }
 
       if (!empty($recordsToKeep)) {
@@ -368,7 +384,7 @@ class CRM_Activity_BAO_Activity extends CRM_Activity_DAO_Activity {
 
       // Delete all existing records for the types to be updated. Do a quick check to make sure there
       // is at least one to avoid a delete query if not necessary (delete queries are more likely to cause contention).
-      if (ActivityContact::get($params['check_permissions'] ?? FALSE)->setLimit(1)->setWhere($wheres)->selectRowCount()->execute()) {
+      if (ActivityContact::get($params['check_permissions'] ?? FALSE)->setLimit(1)->setWhere($wheres)->selectRowCount()->execute()->count()) {
         ActivityContact::delete($params['check_permissions'] ?? FALSE)->setWhere($wheres)->execute();
       }
     }
@@ -509,6 +525,11 @@ class CRM_Activity_BAO_Activity extends CRM_Activity_DAO_Activity {
     CRM_Contact_BAO_GroupContactCache::opportunisticCacheFlush();
 
     CRM_Utils_Hook::post($action, 'Activity', $activity->id, $activity, $params);
+
+    if ($params['notify_assigned_contacts'] ?? FALSE) {
+      $result->mailStatus = self::notifyAssignedContacts($result, $activityAssigned);
+
+    }
     return $result;
   }
 
@@ -534,7 +555,7 @@ class CRM_Activity_BAO_Activity extends CRM_Activity_DAO_Activity {
       'modified_date' => date('YmdHis'),
       'data' => $logMessage,
     ];
-    CRM_Core_BAO_Log::add($logParams);
+    CRM_Core_BAO_Log::writeRecord($logParams);
     return TRUE;
   }
 
@@ -893,216 +914,6 @@ class CRM_Activity_BAO_Activity extends CRM_Activity_DAO_Activity {
   }
 
   /**
-   * DO NOT USE.
-   *
-   * Deprecated from core - will be removed.
-   *
-   * @param int $sourceContactID
-   *   The contact ID of the email "from".
-   * @param string $subject
-   * @param string $html
-   * @param string $text
-   * @param string $additionalDetails
-   *   The additional information of CC and BCC appended to the activity details.
-   * @param int $campaignID
-   * @param array $attachments
-   * @param int $caseID
-   *
-   * @deprecated
-   *
-   * @return int
-   *   The created activity ID
-   * @throws \CRM_Core_Exception
-   */
-  public static function createEmailActivity($sourceContactID, $subject, $html, $text, $additionalDetails, $campaignID, $attachments, $caseID) {
-    $activityTypeID = CRM_Core_PseudoConstant::getKey('CRM_Activity_BAO_Activity', 'activity_type_id', 'Email');
-    CRM_Core_Error::deprecatedFunctionWarning('none');
-    // CRM-6265: save both text and HTML parts in details (if present)
-    if ($html and $text) {
-      $details = "-ALTERNATIVE ITEM 0-\n{$html}{$additionalDetails}\n-ALTERNATIVE ITEM 1-\n{$text}{$additionalDetails}\n-ALTERNATIVE END-\n";
-    }
-    else {
-      $details = $html ?: $text;
-      $details .= $additionalDetails;
-    }
-
-    $activityParams = [
-      'source_contact_id' => $sourceContactID,
-      'activity_type_id' => $activityTypeID,
-      'activity_date_time' => date('YmdHis'),
-      'subject' => $subject,
-      'details' => $details,
-      'status_id' => CRM_Core_PseudoConstant::getKey('CRM_Activity_BAO_Activity', 'status_id', 'Completed'),
-      'campaign_id' => $campaignID,
-    ];
-    if (!empty($caseID)) {
-      $activityParams['case_id'] = $caseID;
-    }
-
-    // CRM-5916: strip [case #…] before saving the activity (if present in subject)
-    $activityParams['subject'] = preg_replace('/\[case #([0-9a-h]{7})\] /', '', $activityParams['subject']);
-
-    // add the attachments to activity params here
-    if ($attachments) {
-      // first process them
-      $activityParams = array_merge($activityParams, $attachments);
-    }
-
-    $activity = civicrm_api3('Activity', 'create', $activityParams);
-
-    return $activity['id'];
-  }
-
-  /**
-   * DO NOT USE THIS FUNCTION - DEPRECATED.
-   *
-   * Also insert a contact activity in each contacts record.
-   *
-   * @param array $contactDetails
-   *   The array of contact details to send the email.
-   * @param string $subject
-   *   The subject of the message.
-   * @param string|null $text
-   * @param string|null $html
-   * @param string $emailAddress
-   *   Use this 'to' email address instead of the default Primary address.
-   * @param int|null $userID
-   *   Use this userID if set.
-   * @param string|null $from
-   * @param array|null $attachments
-   *   The array of attachments if any.
-   * @param string|null $cc
-   *   Cc recipient.
-   * @param string|null $bcc
-   *   Bcc recipient.
-   * @param array|null $contactIds
-   *   unused.
-   * @param string|null $additionalDetails
-   *   The additional information of CC and BCC appended to the activity Details.
-   * @param array|null $contributionIds
-   * @param int|null $campaignId
-   * @param int|null $caseId
-   *
-   * @return array
-   *   bool $sent FIXME: this only indicates the status of the last email sent.
-   *   array $activityIds The activity ids created, one per "To" recipient.
-   *
-   * @deprecated
-   *
-   * @throws \CRM_Core_Exception
-   */
-  public static function sendEmail(
-    $contactDetails,
-    $subject,
-    $text,
-    $html,
-    $emailAddress,
-    $userID = NULL,
-    $from = NULL,
-    $attachments = NULL,
-    $cc = NULL,
-    $bcc = NULL,
-    $contactIds = NULL,
-    $additionalDetails = NULL,
-    $contributionIds = NULL,
-    $campaignId = NULL,
-    $caseId = NULL
-  ) {
-    CRM_Core_Error::deprecatedFunctionWarning('none');
-    if ($userID == NULL) {
-      $userID = CRM_Core_Session::getLoggedInContactID();
-    }
-
-    [$fromDisplayName, $fromEmail, $fromDoNotEmail] = CRM_Contact_BAO_Contact::getContactDetails($userID);
-    if (!$fromEmail) {
-      return [count($contactDetails), 0, count($contactDetails)];
-    }
-    if (!trim($fromDisplayName)) {
-      $fromDisplayName = $fromEmail;
-    }
-
-    if (!$from) {
-      $from = "$fromDisplayName <$fromEmail>";
-    }
-
-    $contributionDetails = [];
-    if (!empty($contributionIds)) {
-      $contributionDetails = Contribution::get(FALSE)
-        ->setSelect(['contact_id'])
-        ->addWhere('id', 'IN', $contributionIds)
-        ->execute()
-        // Note that this indexing means that only the last
-        // contribution per contact is resolved to tokens.
-        // this is long-standing functionality, albeit possibly
-        // not thought through.
-        ->indexBy('contact_id');
-    }
-
-    $sent = $notSent = [];
-    $attachmentFileIds = [];
-    $activityIds = [];
-    $firstActivityCreated = FALSE;
-    foreach ($contactDetails as $values) {
-      $tokenContext = $caseId ? ['caseId' => $caseId] : [];
-      $contactId = $values['contact_id'];
-      $emailAddress = $values['email'];
-
-      if (!empty($contributionDetails)) {
-        $tokenContext['contributionId'] = $contributionDetails[$contactId]['id'];
-      }
-
-      $tokenSubject = $subject;
-
-      $renderedTemplate = CRM_Core_BAO_MessageTemplate::renderTemplate([
-        'messageTemplate' => [
-          'msg_text' => $text,
-          'msg_html' => $html,
-          'msg_subject' => $tokenSubject,
-        ],
-        'tokenContext' => $tokenContext,
-        'contactId' => $contactId,
-        'disableSmarty' => !CRM_Utils_Constant::value('CIVICRM_MAIL_SMARTY'),
-      ]);
-
-      $sent = FALSE;
-      // To minimize storage requirements, only one copy of any file attachments uploaded to CiviCRM is kept,
-      // even when multiple contacts will receive separate emails from CiviCRM.
-      if (!empty($attachmentFileIds)) {
-        $attachments = array_replace_recursive($attachments, $attachmentFileIds);
-      }
-
-      // Create email activity.
-      $activityID = self::createEmailActivity($userID, $renderedTemplate['subject'], $renderedTemplate['html'], $renderedTemplate['text'], $additionalDetails, $campaignId, $attachments, $caseId);
-      $activityIds[] = $activityID;
-
-      if ($firstActivityCreated == FALSE && !empty($attachments)) {
-        $attachmentFileIds = self::getAttachmentFileIds($activityID, $attachments);
-        $firstActivityCreated = TRUE;
-      }
-
-      if (self::sendMessage(
-        $from,
-        $userID,
-        $contactId,
-        $renderedTemplate['subject'],
-        $renderedTemplate['text'],
-        $renderedTemplate['html'],
-        $emailAddress,
-        $activityID,
-        // get the set of attachments from where they are stored
-        CRM_Core_BAO_File::getEntityFile('civicrm_activity', $activityID),
-        $cc,
-        $bcc
-      )
-      ) {
-        $sent = TRUE;
-      }
-    }
-
-    return [$sent, $activityIds];
-  }
-
-  /**
    * Returns a array of attachment key with matching file ID.
    *
    * The function searches for all file Ids added for the activity and returns an array that
@@ -1333,92 +1144,6 @@ WHERE entity_id =%1 AND entity_table = %2";
   }
 
   /**
-   * DO Not use this function. Under deprecation, no active core use.
-   *
-   * Send the message to a specific contact.
-   *
-   * @param string $from
-   *   The name and email of the sender.
-   * @param int $fromID
-   * @param int $toID
-   *   The contact id of the recipient.
-   * @param string $subject
-   *   The subject of the message.
-   * @param string|null $text_message
-   * @param string|null $html_message
-   * @param string $emailAddress
-   *   Use this 'to' email address instead of the default Primary address.
-   * @param int $activityID
-   *   The activity ID that tracks the message.
-   * @param null $attachments
-   * @param null $cc
-   * @param null $bcc
-   *
-   * @return bool
-   *   TRUE if successful else FALSE.
-   *
-   * @deprecated
-   */
-  public static function sendMessage(
-    $from,
-    $fromID,
-    $toID,
-    &$subject,
-    &$text_message,
-    &$html_message,
-    $emailAddress,
-    $activityID,
-    $attachments = NULL,
-    $cc = NULL,
-    $bcc = NULL
-  ) {
-    CRM_Core_Error::deprecatedFunctionWarning('none');
-    [$toDisplayName, $toEmail, $toDoNotEmail] = CRM_Contact_BAO_Contact::getContactDetails($toID);
-    if ($emailAddress) {
-      $toEmail = trim($emailAddress);
-    }
-
-    // make sure both email addresses are valid
-    // and that the recipient wants to receive email
-    if (empty($toEmail) or $toDoNotEmail) {
-      return FALSE;
-    }
-    if (!trim($toDisplayName)) {
-      $toDisplayName = $toEmail;
-    }
-
-    $activityContacts = CRM_Activity_BAO_ActivityContact::buildOptions('record_type_id', 'validate');
-    $targetID = CRM_Utils_Array::key('Activity Targets', $activityContacts);
-
-    // create the params array
-    $mailParams = [
-      'groupName' => 'Activity Email Sender',
-      'from' => $from,
-      'toName' => $toDisplayName,
-      'toEmail' => $toEmail,
-      'subject' => $subject,
-      'cc' => $cc,
-      'bcc' => $bcc,
-      'text' => $text_message,
-      'html' => $html_message,
-      'attachments' => $attachments,
-    ];
-
-    if (!CRM_Utils_Mail::send($mailParams)) {
-      return FALSE;
-    }
-
-    // add activity target record for every mail that is send
-    $activityTargetParams = [
-      'activity_id' => $activityID,
-      'contact_id' => $toID,
-      'record_type_id' => $targetID,
-    ];
-    CRM_Activity_BAO_ActivityContact::create($activityTargetParams);
-    return TRUE;
-  }
-
-  /**
    * Add activity for Membership/Event/Contribution.
    *
    * @param object $activity
@@ -1541,8 +1266,17 @@ WHERE entity_id =%1 AND entity_table = %2";
         $status = CRM_Event_PseudoConstant::participantStatus();
         $subject = $event[$entityObj->event_id];
 
-        if (!empty($roles[$entityObj->role_id])) {
-          $subject .= ' - ' . $roles[$entityObj->role_id];
+        if ($entityObj->role_id) {
+          $roleIds = CRM_Core_DAO::unSerializeField($entityObj->role_id, CRM_Core_DAO::SERIALIZE_SEPARATOR_TRIMMED);
+          $roleLabels = [];
+          foreach ($roleIds as $roleId) {
+            if (isset($roles[$roleId])) {
+              $roleLabels[] = $roles[$roleId];
+            }
+          }
+          if (!empty($roleLabels)) {
+            $subject .= ' - ' . implode(', ', $roleLabels);
+          }
         }
         if (!empty($status[$entityObj->status_id])) {
           $subject .= ' - ' . $status[$entityObj->status_id];
@@ -1641,6 +1375,7 @@ WHERE entity_id =%1 AND entity_table = %2";
     }
 
     $followupParams['activity_date_time'] = $params['followup_date'];
+    $followupParams['notify_assigned_contacts'] = $params['notify_assigned_contacts'] ?? FALSE;
     $followupActivity = self::create($followupParams);
 
     return $followupActivity;
@@ -1659,22 +1394,17 @@ WHERE entity_id =%1 AND entity_table = %2";
   public static function getFileForActivityTypeId($activityTypeId, $crmDir = 'Activity') {
     $activityTypes = CRM_Case_PseudoConstant::caseActivityType(FALSE, TRUE);
 
-    if ($activityTypes[$activityTypeId]['name']) {
-      $activityTypeFile = CRM_Utils_String::munge(ucwords($activityTypes[$activityTypeId]['name']), '', 0);
-    }
-    else {
+    if (empty($activityTypes[$activityTypeId]['name'])) {
       return FALSE;
     }
 
-    global $civicrm_root;
-    $config = CRM_Core_Config::singleton();
-    if (!file_exists(rtrim($civicrm_root, '/') . "/CRM/{$crmDir}/Form/Activity/{$activityTypeFile}.php")) {
-      if (empty($config->customPHPPathDir)) {
-        return FALSE;
-      }
-      elseif (!file_exists(rtrim($config->customPHPPathDir, '/') . "/CRM/{$crmDir}/Form/Activity/{$activityTypeFile}.php")) {
-        return FALSE;
-      }
+    $activityTypeFile = CRM_Utils_String::munge(ucwords($activityTypes[$activityTypeId]['name']), '', 0);
+
+    // This helps with an old use-case where devs could place custom activity classes
+    // in the deprecated customPHPPathDir variable. Move the file into an extension and
+    // it will continue working as-is.
+    if (!class_exists("CRM_{$crmDir}_Form_Activity_{$activityTypeFile}")) {
+      return FALSE;
     }
 
     return $activityTypeFile;
@@ -2597,6 +2327,41 @@ INNER JOIN  civicrm_option_group grp ON (grp.id = option_group_id AND grp.name =
     $activityTypes = array_column($field['options'], NULL, 'id');
     $activityType = CRM_Core_DAO::getFieldValue(parent::class, $entityId, 'activity_type_id');
     return $activityTypes[$activityType]['icon'] ?? $default;
+  }
+
+  /**
+   * Notify assigned contacts.
+   *
+   * @param CRM_Activity_DAO_Activity $activity
+   * @param array $activityAssigned Contact Ids to send notification
+   * @return string The status of any email sent.
+   */
+  public static function notifyAssignedContacts(CRM_Activity_DAO_Activity $activity, array $activityAssigned): string {
+    $mailStatus = '';
+    if (Civi::settings()->get('activity_assignee_notification')
+      && !in_array($activity->activity_type_id, Civi::settings()
+        ->get('do_not_notify_assignees_for'))) {
+      $activityIDs = [$activity->id];
+
+      $assigneeContacts = CRM_Activity_BAO_ActivityAssignment::getAssigneeNames($activityIDs, TRUE, FALSE);
+
+      $mailToContacts = [];
+
+      // Build an associative array with unique email addresses.
+      foreach ($activityAssigned as $id => $dnc) {
+        if (isset($id) && array_key_exists($id, $assigneeContacts)) {
+          $mailToContacts[$assigneeContacts[$id]['email']] = $assigneeContacts[$id];
+        }
+      }
+
+      if ($mailToContacts) {
+        $sent = CRM_Activity_BAO_Activity::sendToAssignee($activity, $mailToContacts);
+        if ($sent) {
+          $mailStatus .= ts("A copy of the activity has also been sent to assignee contact(s).");
+        }
+      }
+    }
+    return $mailStatus;
   }
 
 }

@@ -664,8 +664,11 @@ class CRM_Mailing_BAO_Mailing extends CRM_Mailing_DAO_Mailing implements \Civi\C
    *
    * @return array
    *   reference to an assoc array
+   *
+   * @deprecated since 6.18 will be removed around 6.28
    */
   public function &getFlattenedTokens() {
+    CRM_Core_Error::deprecatedFunctionWarning('token processor');
     if (!$this->flattenedTokens) {
       $tokens = $this->getTokens();
 
@@ -850,8 +853,8 @@ ORDER BY   civicrm_email.is_bulkmail DESC
   /**
    * Get verp, urls and headers
    *
-   * @param int $job_id
-   *   ID of the Job associated with this message.
+   * @param int|null $job_id
+   *   (deprecated) ID of the Job associated with this message.
    * @param int $event_queue_id
    *   ID of the EventQueue.
    * @param string $hash
@@ -1062,7 +1065,7 @@ ORDER BY   civicrm_email.is_bulkmail DESC
         // load the default config settings for each
         // eg reply_id, unsubscribe_id need to use
         // correct template IDs here
-        'override_verp' => TRUE,
+        'override_verp' => !Civi::settings()->get('track_civimail_replies'),
         'forward_replies' => FALSE,
         'open_tracking' => Civi::settings()->get('open_tracking_default'),
         'url_tracking' => Civi::settings()->get('url_tracking_default'),
@@ -1122,7 +1125,13 @@ ORDER BY   civicrm_email.is_bulkmail DESC
     $mailing = self::add($params);
 
     // update mailings with hash values
+    $newHash = empty($mailing->hash);
     CRM_Contact_BAO_Contact_Utils::generateChecksum($mailing->id, NULL, NULL, NULL, 'mailing', 16);
+    if ($newHash) {
+      // Writing the hash can move modified_date, which callers send back to detect a stale save.
+      $mailing->modified_date = CRM_Core_DAO::singleValueQuery('SELECT modified_date FROM civicrm_mailing WHERE id = %1',
+        [1 => [$mailing->id, 'Integer']]);
+    }
 
     $groupTableName = CRM_Contact_BAO_Group::getTableName();
 
@@ -1887,21 +1896,6 @@ LEFT JOIN civicrm_mailing_group g ON g.mailing_id   = m.id
   }
 
   /**
-   * Delete Mails and all its associated records.
-   *
-   * @param int $id
-   *   Id of the mail to delete.
-   *
-   * @return void
-   *
-   * @deprecated
-   */
-  public static function del($id) {
-    CRM_Core_Error::deprecatedFunctionWarning('deleteRecord');
-    static::deleteRecord(['id' => $id]);
-  }
-
-  /**
    * Callback for hook_civicrm_pre().
    * @param \Civi\Core\Event\PreEvent $event
    * @throws CRM_Core_Exception
@@ -2044,7 +2038,7 @@ LEFT JOIN civicrm_mailing_group g ON g.mailing_id   = m.id
     $className = CRM_Utils_System::getClassName($form);
 
     if ($className != 'CRM_SMS_Form_Upload' && $className != 'CRM_Contact_Form_Task_SMS' &&
-      $className != 'CRM_Contact_Form_Task_SMS'
+      $className != 'CRM_Event_Form_Task_SMS'
     ) {
       $form->add('wysiwyg', 'html_message',
         strstr($className, 'PDF') ? ts('Document Body') : ts('HTML Format'),
@@ -2092,7 +2086,7 @@ LEFT JOIN civicrm_mailing_group g ON g.mailing_id   = m.id
 
         $form->add('select', "{$prefix}template", ts('Use Template'),
           ['' => ts('- select -')] + $templates[$prefix], FALSE,
-          ['onChange' => "selectValue( this.value, '{$prefix}');", 'class' => 'crm-select2 huge']
+          ['onChange' => "selectValue( this.value, '{$prefix}');", 'class' => 'crm-select2 huge', 'title' => ts('Use Template')]
         );
       }
       if (\CRM_Core_Permission::check('edit message templates')) {
