@@ -32,6 +32,7 @@
 #
 #   sh scripts/execSql.sh INSTANCE -c "`modules/nyss_dedupe/load_suffixes.py`"
 
+import json
 import os
 
 from urllib2 import urlopen
@@ -69,23 +70,20 @@ for row in container.findAll('tr'):
             normalized = cells[2].text.lower()
             sets.append((long_form, raw_value, normalized))
 
-# Don't worry about connecting to the database, just construct the SQL
-values = ["('{0}','{1}','{2}')".format(a,b,c) for a,b,c in sets]
+# Deduplicate on raw_value and write JSON seed data for the AddressAbbreviation entity.
+seen = set()
+records = list()
+for long_form, raw_value, normalized in sets:
+    if raw_value in seen:
+        continue
+    seen.add(raw_value)
+    records.append({
+        'raw_value': raw_value,
+        'long_form': long_form,
+        'normalized': normalized,
+    })
 
-with open(os.path.join(os.path.dirname(__file__),"output","suffixes.sql"),'w') as output:
-    output.write("""
--- Our address lookup table
-DROP table IF EXISTS address_abbreviations;
-CREATE TABLE address_abbreviations (
-  raw_value varchar(255) PRIMARY KEY,
-  long_form varchar(255),
-  normalized varchar(255),
-  INDEX (long_form)
-);
-
--- Our official USPS abreviation mappings
--- They have some duplicate listings, ignore those errors
-INSERT IGNORE INTO address_abbreviations
-  (long_form, raw_value, normalized)
-VALUES
-  """+',\n  '.join(values)+";");
+out_path = os.path.join(os.path.dirname(__file__), "..", "data", "address_abbreviations.json")
+with open(out_path, 'w') as output:
+    json.dump(records, output, indent=2)
+    output.write("\n")
