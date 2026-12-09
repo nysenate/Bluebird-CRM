@@ -1,0 +1,2637 @@
+[
+  {
+    "raw_value": "allee",
+    "long_form": "alley",
+    "normalized": "aly"
+  },
+  {
+    "raw_value": "alley",
+    "long_form": "alley",
+    "normalized": "aly"
+  },
+  {
+    "raw_value": "ally",
+    "long_form": "alley",
+    "normalized": "aly"
+  },
+  {
+    "raw_value": "aly",
+    "long_form": "alley",
+    "normalized": "aly"
+  },
+  {
+    "raw_value": "anex",
+    "long_form": "annex",
+    "normalized": "anx"
+  },
+  {
+    "raw_value": "annex",
+    "long_form": "annex",
+    "normalized": "anx"
+  },
+  {
+    "raw_value": "anx",
+    "long_form": "annex",
+    "normalized": "anx"
+  },
+  {
+    "raw_value": "arc",
+    "long_form": "arcade",
+    "normalized": "arc"
+  },
+  {
+    "raw_value": "arcade",
+    "long_form": "arcade",
+    "normalized": "arc"
+  },
+  {
+    "raw_value": "av",
+    "long_form": "avenue",
+    "normalized": "ave"
+  },
+  {
+    "raw_value": "ave",
+    "long_form": "avenue",
+    "normalized": "ave"
+  },
+  {
+    "raw_value": "aven",
+    "long_form": "avenue",
+    "normalized": "ave"
+  },
+  {
+    "raw_value": "avenu",
+    "long_form": "avenue",
+    "normalized": "ave"
+  },
+  {
+    "raw_value": "avenue",
+    "long_form": "avenue",
+    "normalized": "ave"
+  },
+  {
+    "raw_value": "avn",
+    "long_form": "avenue",
+    "normalized": "ave"
+  },
+  {
+    "raw_value": "avnue",
+    "long_form": "avenue",
+    "normalized": "ave"
+  },
+  {
+    "raw_value": "bayoo",
+    "long_form": "bayoo",
+    "normalized": "byu"
+  },
+  {
+    "raw_value": "bayou",
+    "long_form": "bayoo",
+    "normalized": "byu"
+  },
+  {
+    "raw_value": "bch",
+    "long_form": "beach",
+    "normalized": "bch"
+  },
+  {
+    "raw_value": "beach",
+    "long_form": "beach",
+    "normalized": "bch"
+  },
+  {
+    "raw_value": "bend",
+    "long_form": "bend",
+    "normalized": "bnd"
+  },
+  {
+    "raw_value": "bnd",
+    "long_form": "bend",
+    "normalized": "bnd"
+  },
+  {
+    "raw_value": "blf",
+    "long_form": "bluff",
+    "normalized": "blf"
+  },
+  {
+    "raw_value": "bluf",
+    "long_form": "bluff",
+    "normalized": "blf"
+  },
+  {
+    "raw_value": "bluff",
+    "long_form": "bluff",
+    "normalized": "blf"
+  },
+  {
+    "raw_value": "bluffs",
+    "long_form": "bluffs",
+    "normalized": "blfs"
+  },
+  {
+    "raw_value": "bot",
+    "long_form": "bottom",
+    "normalized": "btm"
+  },
+  {
+    "raw_value": "bottm",
+    "long_form": "bottom",
+    "normalized": "btm"
+  },
+  {
+    "raw_value": "bottom",
+    "long_form": "bottom",
+    "normalized": "btm"
+  },
+  {
+    "raw_value": "btm",
+    "long_form": "bottom",
+    "normalized": "btm"
+  },
+  {
+    "raw_value": "blvd",
+    "long_form": "boulevard",
+    "normalized": "blvd"
+  },
+  {
+    "raw_value": "boul",
+    "long_form": "boulevard",
+    "normalized": "blvd"
+  },
+  {
+    "raw_value": "boulevard",
+    "long_form": "boulevard",
+    "normalized": "blvd"
+  },
+  {
+    "raw_value": "boulv",
+    "long_form": "boulevard",
+    "normalized": "blvd"
+  },
+  {
+    "raw_value": "br",
+    "long_form": "branch",
+    "normalized": "br"
+  },
+  {
+    "raw_value": "branch",
+    "long_form": "branch",
+    "normalized": "br"
+  },
+  {
+    "raw_value": "brnch",
+    "long_form": "branch",
+    "normalized": "br"
+  },
+  {
+    "raw_value": "brdge",
+    "long_form": "bridge",
+    "normalized": "brg"
+  },
+  {
+    "raw_value": "brg",
+    "long_form": "bridge",
+    "normalized": "brg"
+  },
+  {
+    "raw_value": "bridge",
+    "long_form": "bridge",
+    "normalized": "brg"
+  },
+  {
+    "raw_value": "brk",
+    "long_form": "brook",
+    "normalized": "brk"
+  },
+  {
+    "raw_value": "brook",
+    "long_form": "brook",
+    "normalized": "brk"
+  },
+  {
+    "raw_value": "brooks",
+    "long_form": "brooks",
+    "normalized": "brks"
+  },
+  {
+    "raw_value": "burg",
+    "long_form": "burg",
+    "normalized": "bg"
+  },
+  {
+    "raw_value": "burgs",
+    "long_form": "burgs",
+    "normalized": "bgs"
+  },
+  {
+    "raw_value": "byp",
+    "long_form": "bypass",
+    "normalized": "byp"
+  },
+  {
+    "raw_value": "bypa",
+    "long_form": "bypass",
+    "normalized": "byp"
+  },
+  {
+    "raw_value": "bypas",
+    "long_form": "bypass",
+    "normalized": "byp"
+  },
+  {
+    "raw_value": "bypass",
+    "long_form": "bypass",
+    "normalized": "byp"
+  },
+  {
+    "raw_value": "byps",
+    "long_form": "bypass",
+    "normalized": "byp"
+  },
+  {
+    "raw_value": "camp",
+    "long_form": "camp",
+    "normalized": "cp"
+  },
+  {
+    "raw_value": "cmp",
+    "long_form": "camp",
+    "normalized": "cp"
+  },
+  {
+    "raw_value": "cp",
+    "long_form": "camp",
+    "normalized": "cp"
+  },
+  {
+    "raw_value": "canyn",
+    "long_form": "canyon",
+    "normalized": "cyn"
+  },
+  {
+    "raw_value": "canyon",
+    "long_form": "canyon",
+    "normalized": "cyn"
+  },
+  {
+    "raw_value": "cnyn",
+    "long_form": "canyon",
+    "normalized": "cyn"
+  },
+  {
+    "raw_value": "cyn",
+    "long_form": "canyon",
+    "normalized": "cyn"
+  },
+  {
+    "raw_value": "cape",
+    "long_form": "cape",
+    "normalized": "cpe"
+  },
+  {
+    "raw_value": "cpe",
+    "long_form": "cape",
+    "normalized": "cpe"
+  },
+  {
+    "raw_value": "causeway",
+    "long_form": "causeway",
+    "normalized": "cswy"
+  },
+  {
+    "raw_value": "causway",
+    "long_form": "causeway",
+    "normalized": "cswy"
+  },
+  {
+    "raw_value": "cswy",
+    "long_form": "causeway",
+    "normalized": "cswy"
+  },
+  {
+    "raw_value": "cen",
+    "long_form": "center",
+    "normalized": "ctr"
+  },
+  {
+    "raw_value": "cent",
+    "long_form": "center",
+    "normalized": "ctr"
+  },
+  {
+    "raw_value": "center",
+    "long_form": "center",
+    "normalized": "ctr"
+  },
+  {
+    "raw_value": "centr",
+    "long_form": "center",
+    "normalized": "ctr"
+  },
+  {
+    "raw_value": "centre",
+    "long_form": "center",
+    "normalized": "ctr"
+  },
+  {
+    "raw_value": "cnter",
+    "long_form": "center",
+    "normalized": "ctr"
+  },
+  {
+    "raw_value": "cntr",
+    "long_form": "center",
+    "normalized": "ctr"
+  },
+  {
+    "raw_value": "ctr",
+    "long_form": "center",
+    "normalized": "ctr"
+  },
+  {
+    "raw_value": "centers",
+    "long_form": "centers",
+    "normalized": "ctrs"
+  },
+  {
+    "raw_value": "cir",
+    "long_form": "circle",
+    "normalized": "cir"
+  },
+  {
+    "raw_value": "circ",
+    "long_form": "circle",
+    "normalized": "cir"
+  },
+  {
+    "raw_value": "circl",
+    "long_form": "circle",
+    "normalized": "cir"
+  },
+  {
+    "raw_value": "circle",
+    "long_form": "circle",
+    "normalized": "cir"
+  },
+  {
+    "raw_value": "crcl",
+    "long_form": "circle",
+    "normalized": "cir"
+  },
+  {
+    "raw_value": "crcle",
+    "long_form": "circle",
+    "normalized": "cir"
+  },
+  {
+    "raw_value": "circles",
+    "long_form": "circles",
+    "normalized": "cirs"
+  },
+  {
+    "raw_value": "clf",
+    "long_form": "cliff",
+    "normalized": "clf"
+  },
+  {
+    "raw_value": "cliff",
+    "long_form": "cliff",
+    "normalized": "clf"
+  },
+  {
+    "raw_value": "clfs",
+    "long_form": "cliffs",
+    "normalized": "clfs"
+  },
+  {
+    "raw_value": "cliffs",
+    "long_form": "cliffs",
+    "normalized": "clfs"
+  },
+  {
+    "raw_value": "clb",
+    "long_form": "club",
+    "normalized": "clb"
+  },
+  {
+    "raw_value": "club",
+    "long_form": "club",
+    "normalized": "clb"
+  },
+  {
+    "raw_value": "common",
+    "long_form": "common",
+    "normalized": "cmn"
+  },
+  {
+    "raw_value": "cor",
+    "long_form": "corner",
+    "normalized": "cor"
+  },
+  {
+    "raw_value": "corner",
+    "long_form": "corner",
+    "normalized": "cor"
+  },
+  {
+    "raw_value": "corners",
+    "long_form": "corners",
+    "normalized": "cors"
+  },
+  {
+    "raw_value": "cors",
+    "long_form": "corners",
+    "normalized": "cors"
+  },
+  {
+    "raw_value": "course",
+    "long_form": "course",
+    "normalized": "crse"
+  },
+  {
+    "raw_value": "crse",
+    "long_form": "course",
+    "normalized": "crse"
+  },
+  {
+    "raw_value": "court",
+    "long_form": "court",
+    "normalized": "ct"
+  },
+  {
+    "raw_value": "crt",
+    "long_form": "court",
+    "normalized": "ct"
+  },
+  {
+    "raw_value": "ct",
+    "long_form": "court",
+    "normalized": "ct"
+  },
+  {
+    "raw_value": "courts",
+    "long_form": "courts",
+    "normalized": "cts"
+  },
+  {
+    "raw_value": "cts",
+    "long_form": "courts",
+    "normalized": "cts"
+  },
+  {
+    "raw_value": "cove",
+    "long_form": "cove",
+    "normalized": "cv"
+  },
+  {
+    "raw_value": "cv",
+    "long_form": "cove",
+    "normalized": "cv"
+  },
+  {
+    "raw_value": "coves",
+    "long_form": "coves",
+    "normalized": "cvs"
+  },
+  {
+    "raw_value": "ck",
+    "long_form": "creek",
+    "normalized": "crk"
+  },
+  {
+    "raw_value": "cr",
+    "long_form": "creek",
+    "normalized": "crk"
+  },
+  {
+    "raw_value": "creek",
+    "long_form": "creek",
+    "normalized": "crk"
+  },
+  {
+    "raw_value": "crk",
+    "long_form": "creek",
+    "normalized": "crk"
+  },
+  {
+    "raw_value": "crecent",
+    "long_form": "crescent",
+    "normalized": "cres"
+  },
+  {
+    "raw_value": "cres",
+    "long_form": "crescent",
+    "normalized": "cres"
+  },
+  {
+    "raw_value": "crescent",
+    "long_form": "crescent",
+    "normalized": "cres"
+  },
+  {
+    "raw_value": "cresent",
+    "long_form": "crescent",
+    "normalized": "cres"
+  },
+  {
+    "raw_value": "crscnt",
+    "long_form": "crescent",
+    "normalized": "cres"
+  },
+  {
+    "raw_value": "crsent",
+    "long_form": "crescent",
+    "normalized": "cres"
+  },
+  {
+    "raw_value": "crsnt",
+    "long_form": "crescent",
+    "normalized": "cres"
+  },
+  {
+    "raw_value": "crest",
+    "long_form": "crest",
+    "normalized": "crst"
+  },
+  {
+    "raw_value": "crossing",
+    "long_form": "crossing",
+    "normalized": "xing"
+  },
+  {
+    "raw_value": "crssing",
+    "long_form": "crossing",
+    "normalized": "xing"
+  },
+  {
+    "raw_value": "crssng",
+    "long_form": "crossing",
+    "normalized": "xing"
+  },
+  {
+    "raw_value": "xing",
+    "long_form": "crossing",
+    "normalized": "xing"
+  },
+  {
+    "raw_value": "crossroad",
+    "long_form": "crossroad",
+    "normalized": "xrd"
+  },
+  {
+    "raw_value": "curve",
+    "long_form": "curve",
+    "normalized": "curv"
+  },
+  {
+    "raw_value": "dale",
+    "long_form": "dale",
+    "normalized": "dl"
+  },
+  {
+    "raw_value": "dl",
+    "long_form": "dale",
+    "normalized": "dl"
+  },
+  {
+    "raw_value": "dam",
+    "long_form": "dam",
+    "normalized": "dm"
+  },
+  {
+    "raw_value": "dm",
+    "long_form": "dam",
+    "normalized": "dm"
+  },
+  {
+    "raw_value": "div",
+    "long_form": "divide",
+    "normalized": "dv"
+  },
+  {
+    "raw_value": "divide",
+    "long_form": "divide",
+    "normalized": "dv"
+  },
+  {
+    "raw_value": "dv",
+    "long_form": "divide",
+    "normalized": "dv"
+  },
+  {
+    "raw_value": "dvd",
+    "long_form": "divide",
+    "normalized": "dv"
+  },
+  {
+    "raw_value": "dr",
+    "long_form": "drive",
+    "normalized": "dr"
+  },
+  {
+    "raw_value": "driv",
+    "long_form": "drive",
+    "normalized": "dr"
+  },
+  {
+    "raw_value": "drive",
+    "long_form": "drive",
+    "normalized": "dr"
+  },
+  {
+    "raw_value": "drv",
+    "long_form": "drive",
+    "normalized": "dr"
+  },
+  {
+    "raw_value": "drives",
+    "long_form": "drives",
+    "normalized": "drs"
+  },
+  {
+    "raw_value": "est",
+    "long_form": "estate",
+    "normalized": "est"
+  },
+  {
+    "raw_value": "estate",
+    "long_form": "estate",
+    "normalized": "est"
+  },
+  {
+    "raw_value": "estates",
+    "long_form": "estates",
+    "normalized": "ests"
+  },
+  {
+    "raw_value": "ests",
+    "long_form": "estates",
+    "normalized": "ests"
+  },
+  {
+    "raw_value": "exp",
+    "long_form": "expressway",
+    "normalized": "expy"
+  },
+  {
+    "raw_value": "expr",
+    "long_form": "expressway",
+    "normalized": "expy"
+  },
+  {
+    "raw_value": "express",
+    "long_form": "expressway",
+    "normalized": "expy"
+  },
+  {
+    "raw_value": "expressway",
+    "long_form": "expressway",
+    "normalized": "expy"
+  },
+  {
+    "raw_value": "expw",
+    "long_form": "expressway",
+    "normalized": "expy"
+  },
+  {
+    "raw_value": "expy",
+    "long_form": "expressway",
+    "normalized": "expy"
+  },
+  {
+    "raw_value": "ext",
+    "long_form": "extension",
+    "normalized": "ext"
+  },
+  {
+    "raw_value": "extension",
+    "long_form": "extension",
+    "normalized": "ext"
+  },
+  {
+    "raw_value": "extn",
+    "long_form": "extension",
+    "normalized": "ext"
+  },
+  {
+    "raw_value": "extnsn",
+    "long_form": "extension",
+    "normalized": "ext"
+  },
+  {
+    "raw_value": "extensions",
+    "long_form": "extensions",
+    "normalized": "exts"
+  },
+  {
+    "raw_value": "exts",
+    "long_form": "extensions",
+    "normalized": "exts"
+  },
+  {
+    "raw_value": "fall",
+    "long_form": "fall",
+    "normalized": "fall"
+  },
+  {
+    "raw_value": "falls",
+    "long_form": "falls",
+    "normalized": "fls"
+  },
+  {
+    "raw_value": "fls",
+    "long_form": "falls",
+    "normalized": "fls"
+  },
+  {
+    "raw_value": "ferry",
+    "long_form": "ferry",
+    "normalized": "fry"
+  },
+  {
+    "raw_value": "frry",
+    "long_form": "ferry",
+    "normalized": "fry"
+  },
+  {
+    "raw_value": "fry",
+    "long_form": "ferry",
+    "normalized": "fry"
+  },
+  {
+    "raw_value": "field",
+    "long_form": "field",
+    "normalized": "fld"
+  },
+  {
+    "raw_value": "fld",
+    "long_form": "field",
+    "normalized": "fld"
+  },
+  {
+    "raw_value": "fields",
+    "long_form": "fields",
+    "normalized": "flds"
+  },
+  {
+    "raw_value": "flds",
+    "long_form": "fields",
+    "normalized": "flds"
+  },
+  {
+    "raw_value": "flat",
+    "long_form": "flat",
+    "normalized": "flt"
+  },
+  {
+    "raw_value": "flt",
+    "long_form": "flat",
+    "normalized": "flt"
+  },
+  {
+    "raw_value": "flats",
+    "long_form": "flats",
+    "normalized": "flts"
+  },
+  {
+    "raw_value": "flts",
+    "long_form": "flats",
+    "normalized": "flts"
+  },
+  {
+    "raw_value": "ford",
+    "long_form": "ford",
+    "normalized": "frd"
+  },
+  {
+    "raw_value": "frd",
+    "long_form": "ford",
+    "normalized": "frd"
+  },
+  {
+    "raw_value": "fords",
+    "long_form": "fords",
+    "normalized": "frds"
+  },
+  {
+    "raw_value": "forest",
+    "long_form": "forest",
+    "normalized": "frst"
+  },
+  {
+    "raw_value": "forests",
+    "long_form": "forest",
+    "normalized": "frst"
+  },
+  {
+    "raw_value": "frst",
+    "long_form": "forest",
+    "normalized": "frst"
+  },
+  {
+    "raw_value": "forg",
+    "long_form": "forge",
+    "normalized": "frg"
+  },
+  {
+    "raw_value": "forge",
+    "long_form": "forge",
+    "normalized": "frg"
+  },
+  {
+    "raw_value": "frg",
+    "long_form": "forge",
+    "normalized": "frg"
+  },
+  {
+    "raw_value": "forges",
+    "long_form": "forges",
+    "normalized": "frgs"
+  },
+  {
+    "raw_value": "fork",
+    "long_form": "fork",
+    "normalized": "frk"
+  },
+  {
+    "raw_value": "frk",
+    "long_form": "fork",
+    "normalized": "frk"
+  },
+  {
+    "raw_value": "forks",
+    "long_form": "forks",
+    "normalized": "frks"
+  },
+  {
+    "raw_value": "frks",
+    "long_form": "forks",
+    "normalized": "frks"
+  },
+  {
+    "raw_value": "fort",
+    "long_form": "fort",
+    "normalized": "ft"
+  },
+  {
+    "raw_value": "frt",
+    "long_form": "fort",
+    "normalized": "ft"
+  },
+  {
+    "raw_value": "ft",
+    "long_form": "fort",
+    "normalized": "ft"
+  },
+  {
+    "raw_value": "freeway",
+    "long_form": "freeway",
+    "normalized": "fwy"
+  },
+  {
+    "raw_value": "freewy",
+    "long_form": "freeway",
+    "normalized": "fwy"
+  },
+  {
+    "raw_value": "frway",
+    "long_form": "freeway",
+    "normalized": "fwy"
+  },
+  {
+    "raw_value": "frwy",
+    "long_form": "freeway",
+    "normalized": "fwy"
+  },
+  {
+    "raw_value": "fwy",
+    "long_form": "freeway",
+    "normalized": "fwy"
+  },
+  {
+    "raw_value": "garden",
+    "long_form": "garden",
+    "normalized": "gdn"
+  },
+  {
+    "raw_value": "gardn",
+    "long_form": "garden",
+    "normalized": "gdn"
+  },
+  {
+    "raw_value": "gdn",
+    "long_form": "garden",
+    "normalized": "gdn"
+  },
+  {
+    "raw_value": "grden",
+    "long_form": "garden",
+    "normalized": "gdn"
+  },
+  {
+    "raw_value": "grdn",
+    "long_form": "garden",
+    "normalized": "gdn"
+  },
+  {
+    "raw_value": "gardens",
+    "long_form": "gardens",
+    "normalized": "gdns"
+  },
+  {
+    "raw_value": "gdns",
+    "long_form": "gardens",
+    "normalized": "gdns"
+  },
+  {
+    "raw_value": "grdns",
+    "long_form": "gardens",
+    "normalized": "gdns"
+  },
+  {
+    "raw_value": "gateway",
+    "long_form": "gateway",
+    "normalized": "gtwy"
+  },
+  {
+    "raw_value": "gatewy",
+    "long_form": "gateway",
+    "normalized": "gtwy"
+  },
+  {
+    "raw_value": "gatway",
+    "long_form": "gateway",
+    "normalized": "gtwy"
+  },
+  {
+    "raw_value": "gtway",
+    "long_form": "gateway",
+    "normalized": "gtwy"
+  },
+  {
+    "raw_value": "gtwy",
+    "long_form": "gateway",
+    "normalized": "gtwy"
+  },
+  {
+    "raw_value": "glen",
+    "long_form": "glen",
+    "normalized": "gln"
+  },
+  {
+    "raw_value": "gln",
+    "long_form": "glen",
+    "normalized": "gln"
+  },
+  {
+    "raw_value": "glens",
+    "long_form": "glens",
+    "normalized": "glns"
+  },
+  {
+    "raw_value": "green",
+    "long_form": "green",
+    "normalized": "grn"
+  },
+  {
+    "raw_value": "grn",
+    "long_form": "green",
+    "normalized": "grn"
+  },
+  {
+    "raw_value": "greens",
+    "long_form": "greens",
+    "normalized": "grns"
+  },
+  {
+    "raw_value": "grov",
+    "long_form": "grove",
+    "normalized": "grv"
+  },
+  {
+    "raw_value": "grove",
+    "long_form": "grove",
+    "normalized": "grv"
+  },
+  {
+    "raw_value": "grv",
+    "long_form": "grove",
+    "normalized": "grv"
+  },
+  {
+    "raw_value": "groves",
+    "long_form": "groves",
+    "normalized": "grvs"
+  },
+  {
+    "raw_value": "harb",
+    "long_form": "harbor",
+    "normalized": "hbr"
+  },
+  {
+    "raw_value": "harbor",
+    "long_form": "harbor",
+    "normalized": "hbr"
+  },
+  {
+    "raw_value": "harbr",
+    "long_form": "harbor",
+    "normalized": "hbr"
+  },
+  {
+    "raw_value": "hbr",
+    "long_form": "harbor",
+    "normalized": "hbr"
+  },
+  {
+    "raw_value": "hrbor",
+    "long_form": "harbor",
+    "normalized": "hbr"
+  },
+  {
+    "raw_value": "harbors",
+    "long_form": "harbors",
+    "normalized": "hbrs"
+  },
+  {
+    "raw_value": "haven",
+    "long_form": "haven",
+    "normalized": "hvn"
+  },
+  {
+    "raw_value": "havn",
+    "long_form": "haven",
+    "normalized": "hvn"
+  },
+  {
+    "raw_value": "hvn",
+    "long_form": "haven",
+    "normalized": "hvn"
+  },
+  {
+    "raw_value": "height",
+    "long_form": "heights",
+    "normalized": "hts"
+  },
+  {
+    "raw_value": "heights",
+    "long_form": "heights",
+    "normalized": "hts"
+  },
+  {
+    "raw_value": "hgts",
+    "long_form": "heights",
+    "normalized": "hts"
+  },
+  {
+    "raw_value": "ht",
+    "long_form": "heights",
+    "normalized": "hts"
+  },
+  {
+    "raw_value": "hts",
+    "long_form": "heights",
+    "normalized": "hts"
+  },
+  {
+    "raw_value": "highway",
+    "long_form": "highway",
+    "normalized": "hwy"
+  },
+  {
+    "raw_value": "highwy",
+    "long_form": "highway",
+    "normalized": "hwy"
+  },
+  {
+    "raw_value": "hiway",
+    "long_form": "highway",
+    "normalized": "hwy"
+  },
+  {
+    "raw_value": "hiwy",
+    "long_form": "highway",
+    "normalized": "hwy"
+  },
+  {
+    "raw_value": "hway",
+    "long_form": "highway",
+    "normalized": "hwy"
+  },
+  {
+    "raw_value": "hwy",
+    "long_form": "highway",
+    "normalized": "hwy"
+  },
+  {
+    "raw_value": "hill",
+    "long_form": "hill",
+    "normalized": "hl"
+  },
+  {
+    "raw_value": "hl",
+    "long_form": "hill",
+    "normalized": "hl"
+  },
+  {
+    "raw_value": "hills",
+    "long_form": "hills",
+    "normalized": "hls"
+  },
+  {
+    "raw_value": "hls",
+    "long_form": "hills",
+    "normalized": "hls"
+  },
+  {
+    "raw_value": "hllw",
+    "long_form": "hollow",
+    "normalized": "holw"
+  },
+  {
+    "raw_value": "hollow",
+    "long_form": "hollow",
+    "normalized": "holw"
+  },
+  {
+    "raw_value": "hollows",
+    "long_form": "hollow",
+    "normalized": "holw"
+  },
+  {
+    "raw_value": "holw",
+    "long_form": "hollow",
+    "normalized": "holw"
+  },
+  {
+    "raw_value": "holws",
+    "long_form": "hollow",
+    "normalized": "holw"
+  },
+  {
+    "raw_value": "inlet",
+    "long_form": "inlet",
+    "normalized": "inlt"
+  },
+  {
+    "raw_value": "inlt",
+    "long_form": "inlet",
+    "normalized": "inlt"
+  },
+  {
+    "raw_value": "is",
+    "long_form": "island",
+    "normalized": "is"
+  },
+  {
+    "raw_value": "island",
+    "long_form": "island",
+    "normalized": "is"
+  },
+  {
+    "raw_value": "islnd",
+    "long_form": "island",
+    "normalized": "is"
+  },
+  {
+    "raw_value": "islands",
+    "long_form": "islands",
+    "normalized": "iss"
+  },
+  {
+    "raw_value": "islnds",
+    "long_form": "islands",
+    "normalized": "iss"
+  },
+  {
+    "raw_value": "iss",
+    "long_form": "islands",
+    "normalized": "iss"
+  },
+  {
+    "raw_value": "isle",
+    "long_form": "isle",
+    "normalized": "isle"
+  },
+  {
+    "raw_value": "isles",
+    "long_form": "isle",
+    "normalized": "isle"
+  },
+  {
+    "raw_value": "jct",
+    "long_form": "junction",
+    "normalized": "jct"
+  },
+  {
+    "raw_value": "jction",
+    "long_form": "junction",
+    "normalized": "jct"
+  },
+  {
+    "raw_value": "jctn",
+    "long_form": "junction",
+    "normalized": "jct"
+  },
+  {
+    "raw_value": "junction",
+    "long_form": "junction",
+    "normalized": "jct"
+  },
+  {
+    "raw_value": "junctn",
+    "long_form": "junction",
+    "normalized": "jct"
+  },
+  {
+    "raw_value": "juncton",
+    "long_form": "junction",
+    "normalized": "jct"
+  },
+  {
+    "raw_value": "jctns",
+    "long_form": "junctions",
+    "normalized": "jcts"
+  },
+  {
+    "raw_value": "jcts",
+    "long_form": "junctions",
+    "normalized": "jcts"
+  },
+  {
+    "raw_value": "junctions",
+    "long_form": "junctions",
+    "normalized": "jcts"
+  },
+  {
+    "raw_value": "key",
+    "long_form": "key",
+    "normalized": "ky"
+  },
+  {
+    "raw_value": "ky",
+    "long_form": "key",
+    "normalized": "ky"
+  },
+  {
+    "raw_value": "keys",
+    "long_form": "keys",
+    "normalized": "kys"
+  },
+  {
+    "raw_value": "kys",
+    "long_form": "keys",
+    "normalized": "kys"
+  },
+  {
+    "raw_value": "knl",
+    "long_form": "knoll",
+    "normalized": "knl"
+  },
+  {
+    "raw_value": "knol",
+    "long_form": "knoll",
+    "normalized": "knl"
+  },
+  {
+    "raw_value": "knoll",
+    "long_form": "knoll",
+    "normalized": "knl"
+  },
+  {
+    "raw_value": "knls",
+    "long_form": "knolls",
+    "normalized": "knls"
+  },
+  {
+    "raw_value": "knolls",
+    "long_form": "knolls",
+    "normalized": "knls"
+  },
+  {
+    "raw_value": "lake",
+    "long_form": "lake",
+    "normalized": "lk"
+  },
+  {
+    "raw_value": "lk",
+    "long_form": "lake",
+    "normalized": "lk"
+  },
+  {
+    "raw_value": "lakes",
+    "long_form": "lakes",
+    "normalized": "lks"
+  },
+  {
+    "raw_value": "lks",
+    "long_form": "lakes",
+    "normalized": "lks"
+  },
+  {
+    "raw_value": "land",
+    "long_form": "land",
+    "normalized": "land"
+  },
+  {
+    "raw_value": "landing",
+    "long_form": "landing",
+    "normalized": "lndg"
+  },
+  {
+    "raw_value": "lndg",
+    "long_form": "landing",
+    "normalized": "lndg"
+  },
+  {
+    "raw_value": "lndng",
+    "long_form": "landing",
+    "normalized": "lndg"
+  },
+  {
+    "raw_value": "la",
+    "long_form": "lane",
+    "normalized": "ln"
+  },
+  {
+    "raw_value": "lane",
+    "long_form": "lane",
+    "normalized": "ln"
+  },
+  {
+    "raw_value": "lanes",
+    "long_form": "lane",
+    "normalized": "ln"
+  },
+  {
+    "raw_value": "ln",
+    "long_form": "lane",
+    "normalized": "ln"
+  },
+  {
+    "raw_value": "lgt",
+    "long_form": "light",
+    "normalized": "lgt"
+  },
+  {
+    "raw_value": "light",
+    "long_form": "light",
+    "normalized": "lgt"
+  },
+  {
+    "raw_value": "lights",
+    "long_form": "lights",
+    "normalized": "lgts"
+  },
+  {
+    "raw_value": "lf",
+    "long_form": "loaf",
+    "normalized": "lf"
+  },
+  {
+    "raw_value": "loaf",
+    "long_form": "loaf",
+    "normalized": "lf"
+  },
+  {
+    "raw_value": "lck",
+    "long_form": "lock",
+    "normalized": "lck"
+  },
+  {
+    "raw_value": "lock",
+    "long_form": "lock",
+    "normalized": "lck"
+  },
+  {
+    "raw_value": "lcks",
+    "long_form": "locks",
+    "normalized": "lcks"
+  },
+  {
+    "raw_value": "locks",
+    "long_form": "locks",
+    "normalized": "lcks"
+  },
+  {
+    "raw_value": "ldg",
+    "long_form": "lodge",
+    "normalized": "ldg"
+  },
+  {
+    "raw_value": "ldge",
+    "long_form": "lodge",
+    "normalized": "ldg"
+  },
+  {
+    "raw_value": "lodg",
+    "long_form": "lodge",
+    "normalized": "ldg"
+  },
+  {
+    "raw_value": "lodge",
+    "long_form": "lodge",
+    "normalized": "ldg"
+  },
+  {
+    "raw_value": "loop",
+    "long_form": "loop",
+    "normalized": "loop"
+  },
+  {
+    "raw_value": "loops",
+    "long_form": "loop",
+    "normalized": "loop"
+  },
+  {
+    "raw_value": "mall",
+    "long_form": "mall",
+    "normalized": "mall"
+  },
+  {
+    "raw_value": "manor",
+    "long_form": "manor",
+    "normalized": "mnr"
+  },
+  {
+    "raw_value": "mnr",
+    "long_form": "manor",
+    "normalized": "mnr"
+  },
+  {
+    "raw_value": "manors",
+    "long_form": "manors",
+    "normalized": "mnrs"
+  },
+  {
+    "raw_value": "mnrs",
+    "long_form": "manors",
+    "normalized": "mnrs"
+  },
+  {
+    "raw_value": "mdw",
+    "long_form": "meadow",
+    "normalized": "mdw"
+  },
+  {
+    "raw_value": "meadow",
+    "long_form": "meadow",
+    "normalized": "mdw"
+  },
+  {
+    "raw_value": "mdws",
+    "long_form": "meadows",
+    "normalized": "mdws"
+  },
+  {
+    "raw_value": "meadows",
+    "long_form": "meadows",
+    "normalized": "mdws"
+  },
+  {
+    "raw_value": "medows",
+    "long_form": "meadows",
+    "normalized": "mdws"
+  },
+  {
+    "raw_value": "mews",
+    "long_form": "mews",
+    "normalized": "mews"
+  },
+  {
+    "raw_value": "mill",
+    "long_form": "mill",
+    "normalized": "ml"
+  },
+  {
+    "raw_value": "ml",
+    "long_form": "mill",
+    "normalized": "ml"
+  },
+  {
+    "raw_value": "mills",
+    "long_form": "mills",
+    "normalized": "mls"
+  },
+  {
+    "raw_value": "mls",
+    "long_form": "mills",
+    "normalized": "mls"
+  },
+  {
+    "raw_value": "mission",
+    "long_form": "mission",
+    "normalized": "msn"
+  },
+  {
+    "raw_value": "missn",
+    "long_form": "mission",
+    "normalized": "msn"
+  },
+  {
+    "raw_value": "msn",
+    "long_form": "mission",
+    "normalized": "msn"
+  },
+  {
+    "raw_value": "mssn",
+    "long_form": "mission",
+    "normalized": "msn"
+  },
+  {
+    "raw_value": "motorway",
+    "long_form": "motorway",
+    "normalized": "mtwy"
+  },
+  {
+    "raw_value": "mnt",
+    "long_form": "mount",
+    "normalized": "mt"
+  },
+  {
+    "raw_value": "mount",
+    "long_form": "mount",
+    "normalized": "mt"
+  },
+  {
+    "raw_value": "mt",
+    "long_form": "mount",
+    "normalized": "mt"
+  },
+  {
+    "raw_value": "mntain",
+    "long_form": "mountain",
+    "normalized": "mtn"
+  },
+  {
+    "raw_value": "mntn",
+    "long_form": "mountain",
+    "normalized": "mtn"
+  },
+  {
+    "raw_value": "mountain",
+    "long_form": "mountain",
+    "normalized": "mtn"
+  },
+  {
+    "raw_value": "mountin",
+    "long_form": "mountain",
+    "normalized": "mtn"
+  },
+  {
+    "raw_value": "mtin",
+    "long_form": "mountain",
+    "normalized": "mtn"
+  },
+  {
+    "raw_value": "mtn",
+    "long_form": "mountain",
+    "normalized": "mtn"
+  },
+  {
+    "raw_value": "mntns",
+    "long_form": "mountains",
+    "normalized": "mtns"
+  },
+  {
+    "raw_value": "mountains",
+    "long_form": "mountains",
+    "normalized": "mtns"
+  },
+  {
+    "raw_value": "nck",
+    "long_form": "neck",
+    "normalized": "nck"
+  },
+  {
+    "raw_value": "neck",
+    "long_form": "neck",
+    "normalized": "nck"
+  },
+  {
+    "raw_value": "orch",
+    "long_form": "orchard",
+    "normalized": "orch"
+  },
+  {
+    "raw_value": "orchard",
+    "long_form": "orchard",
+    "normalized": "orch"
+  },
+  {
+    "raw_value": "orchrd",
+    "long_form": "orchard",
+    "normalized": "orch"
+  },
+  {
+    "raw_value": "oval",
+    "long_form": "oval",
+    "normalized": "oval"
+  },
+  {
+    "raw_value": "ovl",
+    "long_form": "oval",
+    "normalized": "oval"
+  },
+  {
+    "raw_value": "overpass",
+    "long_form": "overpass",
+    "normalized": "opas"
+  },
+  {
+    "raw_value": "park",
+    "long_form": "park",
+    "normalized": "park"
+  },
+  {
+    "raw_value": "pk",
+    "long_form": "park",
+    "normalized": "park"
+  },
+  {
+    "raw_value": "prk",
+    "long_form": "park",
+    "normalized": "park"
+  },
+  {
+    "raw_value": "parks",
+    "long_form": "parks",
+    "normalized": "park"
+  },
+  {
+    "raw_value": "parkway",
+    "long_form": "parkway",
+    "normalized": "pkwy"
+  },
+  {
+    "raw_value": "parkwy",
+    "long_form": "parkway",
+    "normalized": "pkwy"
+  },
+  {
+    "raw_value": "pkway",
+    "long_form": "parkway",
+    "normalized": "pkwy"
+  },
+  {
+    "raw_value": "pkwy",
+    "long_form": "parkway",
+    "normalized": "pkwy"
+  },
+  {
+    "raw_value": "pky",
+    "long_form": "parkway",
+    "normalized": "pkwy"
+  },
+  {
+    "raw_value": "parkways",
+    "long_form": "parkways",
+    "normalized": "pkwy"
+  },
+  {
+    "raw_value": "pkwys",
+    "long_form": "parkways",
+    "normalized": "pkwy"
+  },
+  {
+    "raw_value": "pass",
+    "long_form": "pass",
+    "normalized": "pass"
+  },
+  {
+    "raw_value": "passage",
+    "long_form": "passage",
+    "normalized": "psge"
+  },
+  {
+    "raw_value": "path",
+    "long_form": "path",
+    "normalized": "path"
+  },
+  {
+    "raw_value": "paths",
+    "long_form": "path",
+    "normalized": "path"
+  },
+  {
+    "raw_value": "pike",
+    "long_form": "pike",
+    "normalized": "pike"
+  },
+  {
+    "raw_value": "pikes",
+    "long_form": "pike",
+    "normalized": "pike"
+  },
+  {
+    "raw_value": "pine",
+    "long_form": "pine",
+    "normalized": "pne"
+  },
+  {
+    "raw_value": "pines",
+    "long_form": "pines",
+    "normalized": "pnes"
+  },
+  {
+    "raw_value": "pnes",
+    "long_form": "pines",
+    "normalized": "pnes"
+  },
+  {
+    "raw_value": "pl",
+    "long_form": "place",
+    "normalized": "pl"
+  },
+  {
+    "raw_value": "place",
+    "long_form": "place",
+    "normalized": "pl"
+  },
+  {
+    "raw_value": "plain",
+    "long_form": "plain",
+    "normalized": "pln"
+  },
+  {
+    "raw_value": "pln",
+    "long_form": "plain",
+    "normalized": "pln"
+  },
+  {
+    "raw_value": "plaines",
+    "long_form": "plains",
+    "normalized": "plns"
+  },
+  {
+    "raw_value": "plains",
+    "long_form": "plains",
+    "normalized": "plns"
+  },
+  {
+    "raw_value": "plns",
+    "long_form": "plains",
+    "normalized": "plns"
+  },
+  {
+    "raw_value": "plaza",
+    "long_form": "plaza",
+    "normalized": "plz"
+  },
+  {
+    "raw_value": "plz",
+    "long_form": "plaza",
+    "normalized": "plz"
+  },
+  {
+    "raw_value": "plza",
+    "long_form": "plaza",
+    "normalized": "plz"
+  },
+  {
+    "raw_value": "point",
+    "long_form": "point",
+    "normalized": "pt"
+  },
+  {
+    "raw_value": "pt",
+    "long_form": "point",
+    "normalized": "pt"
+  },
+  {
+    "raw_value": "points",
+    "long_form": "points",
+    "normalized": "pts"
+  },
+  {
+    "raw_value": "pts",
+    "long_form": "points",
+    "normalized": "pts"
+  },
+  {
+    "raw_value": "port",
+    "long_form": "port",
+    "normalized": "prt"
+  },
+  {
+    "raw_value": "prt",
+    "long_form": "port",
+    "normalized": "prt"
+  },
+  {
+    "raw_value": "ports",
+    "long_form": "ports",
+    "normalized": "prts"
+  },
+  {
+    "raw_value": "prts",
+    "long_form": "ports",
+    "normalized": "prts"
+  },
+  {
+    "raw_value": "pr",
+    "long_form": "prairie",
+    "normalized": "pr"
+  },
+  {
+    "raw_value": "prairie",
+    "long_form": "prairie",
+    "normalized": "pr"
+  },
+  {
+    "raw_value": "prarie",
+    "long_form": "prairie",
+    "normalized": "pr"
+  },
+  {
+    "raw_value": "prr",
+    "long_form": "prairie",
+    "normalized": "pr"
+  },
+  {
+    "raw_value": "rad",
+    "long_form": "radial",
+    "normalized": "radl"
+  },
+  {
+    "raw_value": "radial",
+    "long_form": "radial",
+    "normalized": "radl"
+  },
+  {
+    "raw_value": "radiel",
+    "long_form": "radial",
+    "normalized": "radl"
+  },
+  {
+    "raw_value": "radl",
+    "long_form": "radial",
+    "normalized": "radl"
+  },
+  {
+    "raw_value": "ramp",
+    "long_form": "ramp",
+    "normalized": "ramp"
+  },
+  {
+    "raw_value": "ranch",
+    "long_form": "ranch",
+    "normalized": "rnch"
+  },
+  {
+    "raw_value": "ranches",
+    "long_form": "ranch",
+    "normalized": "rnch"
+  },
+  {
+    "raw_value": "rnch",
+    "long_form": "ranch",
+    "normalized": "rnch"
+  },
+  {
+    "raw_value": "rnchs",
+    "long_form": "ranch",
+    "normalized": "rnch"
+  },
+  {
+    "raw_value": "rapid",
+    "long_form": "rapid",
+    "normalized": "rpd"
+  },
+  {
+    "raw_value": "rpd",
+    "long_form": "rapid",
+    "normalized": "rpd"
+  },
+  {
+    "raw_value": "rapids",
+    "long_form": "rapids",
+    "normalized": "rpds"
+  },
+  {
+    "raw_value": "rpds",
+    "long_form": "rapids",
+    "normalized": "rpds"
+  },
+  {
+    "raw_value": "rest",
+    "long_form": "rest",
+    "normalized": "rst"
+  },
+  {
+    "raw_value": "rst",
+    "long_form": "rest",
+    "normalized": "rst"
+  },
+  {
+    "raw_value": "rdg",
+    "long_form": "ridge",
+    "normalized": "rdg"
+  },
+  {
+    "raw_value": "rdge",
+    "long_form": "ridge",
+    "normalized": "rdg"
+  },
+  {
+    "raw_value": "ridge",
+    "long_form": "ridge",
+    "normalized": "rdg"
+  },
+  {
+    "raw_value": "rdgs",
+    "long_form": "ridges",
+    "normalized": "rdgs"
+  },
+  {
+    "raw_value": "ridges",
+    "long_form": "ridges",
+    "normalized": "rdgs"
+  },
+  {
+    "raw_value": "riv",
+    "long_form": "river",
+    "normalized": "riv"
+  },
+  {
+    "raw_value": "river",
+    "long_form": "river",
+    "normalized": "riv"
+  },
+  {
+    "raw_value": "rivr",
+    "long_form": "river",
+    "normalized": "riv"
+  },
+  {
+    "raw_value": "rvr",
+    "long_form": "river",
+    "normalized": "riv"
+  },
+  {
+    "raw_value": "rd",
+    "long_form": "road",
+    "normalized": "rd"
+  },
+  {
+    "raw_value": "road",
+    "long_form": "road",
+    "normalized": "rd"
+  },
+  {
+    "raw_value": "rds",
+    "long_form": "roads",
+    "normalized": "rds"
+  },
+  {
+    "raw_value": "roads",
+    "long_form": "roads",
+    "normalized": "rds"
+  },
+  {
+    "raw_value": "route",
+    "long_form": "route",
+    "normalized": "rte"
+  },
+  {
+    "raw_value": "row",
+    "long_form": "row",
+    "normalized": "row"
+  },
+  {
+    "raw_value": "rue",
+    "long_form": "rue",
+    "normalized": "rue"
+  },
+  {
+    "raw_value": "run",
+    "long_form": "run",
+    "normalized": "run"
+  },
+  {
+    "raw_value": "shl",
+    "long_form": "shoal",
+    "normalized": "shl"
+  },
+  {
+    "raw_value": "shoal",
+    "long_form": "shoal",
+    "normalized": "shl"
+  },
+  {
+    "raw_value": "shls",
+    "long_form": "shoals",
+    "normalized": "shls"
+  },
+  {
+    "raw_value": "shoals",
+    "long_form": "shoals",
+    "normalized": "shls"
+  },
+  {
+    "raw_value": "shoar",
+    "long_form": "shore",
+    "normalized": "shr"
+  },
+  {
+    "raw_value": "shore",
+    "long_form": "shore",
+    "normalized": "shr"
+  },
+  {
+    "raw_value": "shr",
+    "long_form": "shore",
+    "normalized": "shr"
+  },
+  {
+    "raw_value": "shoars",
+    "long_form": "shores",
+    "normalized": "shrs"
+  },
+  {
+    "raw_value": "shores",
+    "long_form": "shores",
+    "normalized": "shrs"
+  },
+  {
+    "raw_value": "shrs",
+    "long_form": "shores",
+    "normalized": "shrs"
+  },
+  {
+    "raw_value": "skyway",
+    "long_form": "skyway",
+    "normalized": "skwy"
+  },
+  {
+    "raw_value": "spg",
+    "long_form": "spring",
+    "normalized": "spg"
+  },
+  {
+    "raw_value": "spng",
+    "long_form": "spring",
+    "normalized": "spg"
+  },
+  {
+    "raw_value": "spring",
+    "long_form": "spring",
+    "normalized": "spg"
+  },
+  {
+    "raw_value": "sprng",
+    "long_form": "spring",
+    "normalized": "spg"
+  },
+  {
+    "raw_value": "spgs",
+    "long_form": "springs",
+    "normalized": "spgs"
+  },
+  {
+    "raw_value": "spngs",
+    "long_form": "springs",
+    "normalized": "spgs"
+  },
+  {
+    "raw_value": "springs",
+    "long_form": "springs",
+    "normalized": "spgs"
+  },
+  {
+    "raw_value": "sprngs",
+    "long_form": "springs",
+    "normalized": "spgs"
+  },
+  {
+    "raw_value": "spur",
+    "long_form": "spur",
+    "normalized": "spur"
+  },
+  {
+    "raw_value": "spurs",
+    "long_form": "spurs",
+    "normalized": "spur"
+  },
+  {
+    "raw_value": "sq",
+    "long_form": "square",
+    "normalized": "sq"
+  },
+  {
+    "raw_value": "sqr",
+    "long_form": "square",
+    "normalized": "sq"
+  },
+  {
+    "raw_value": "sqre",
+    "long_form": "square",
+    "normalized": "sq"
+  },
+  {
+    "raw_value": "squ",
+    "long_form": "square",
+    "normalized": "sq"
+  },
+  {
+    "raw_value": "square",
+    "long_form": "square",
+    "normalized": "sq"
+  },
+  {
+    "raw_value": "sqrs",
+    "long_form": "squares",
+    "normalized": "sqs"
+  },
+  {
+    "raw_value": "squares",
+    "long_form": "squares",
+    "normalized": "sqs"
+  },
+  {
+    "raw_value": "sta",
+    "long_form": "station",
+    "normalized": "sta"
+  },
+  {
+    "raw_value": "station",
+    "long_form": "station",
+    "normalized": "sta"
+  },
+  {
+    "raw_value": "statn",
+    "long_form": "station",
+    "normalized": "sta"
+  },
+  {
+    "raw_value": "stn",
+    "long_form": "station",
+    "normalized": "sta"
+  },
+  {
+    "raw_value": "stra",
+    "long_form": "stravenue",
+    "normalized": "stra"
+  },
+  {
+    "raw_value": "strav",
+    "long_form": "stravenue",
+    "normalized": "stra"
+  },
+  {
+    "raw_value": "strave",
+    "long_form": "stravenue",
+    "normalized": "stra"
+  },
+  {
+    "raw_value": "straven",
+    "long_form": "stravenue",
+    "normalized": "stra"
+  },
+  {
+    "raw_value": "stravenue",
+    "long_form": "stravenue",
+    "normalized": "stra"
+  },
+  {
+    "raw_value": "stravn",
+    "long_form": "stravenue",
+    "normalized": "stra"
+  },
+  {
+    "raw_value": "strvn",
+    "long_form": "stravenue",
+    "normalized": "stra"
+  },
+  {
+    "raw_value": "strvnue",
+    "long_form": "stravenue",
+    "normalized": "stra"
+  },
+  {
+    "raw_value": "stream",
+    "long_form": "stream",
+    "normalized": "strm"
+  },
+  {
+    "raw_value": "streme",
+    "long_form": "stream",
+    "normalized": "strm"
+  },
+  {
+    "raw_value": "strm",
+    "long_form": "stream",
+    "normalized": "strm"
+  },
+  {
+    "raw_value": "st",
+    "long_form": "street",
+    "normalized": "st"
+  },
+  {
+    "raw_value": "str",
+    "long_form": "street",
+    "normalized": "st"
+  },
+  {
+    "raw_value": "street",
+    "long_form": "street",
+    "normalized": "st"
+  },
+  {
+    "raw_value": "strt",
+    "long_form": "street",
+    "normalized": "st"
+  },
+  {
+    "raw_value": "streets",
+    "long_form": "streets",
+    "normalized": "sts"
+  },
+  {
+    "raw_value": "smt",
+    "long_form": "summit",
+    "normalized": "smt"
+  },
+  {
+    "raw_value": "sumit",
+    "long_form": "summit",
+    "normalized": "smt"
+  },
+  {
+    "raw_value": "sumitt",
+    "long_form": "summit",
+    "normalized": "smt"
+  },
+  {
+    "raw_value": "summit",
+    "long_form": "summit",
+    "normalized": "smt"
+  },
+  {
+    "raw_value": "ter",
+    "long_form": "terrace",
+    "normalized": "ter"
+  },
+  {
+    "raw_value": "terr",
+    "long_form": "terrace",
+    "normalized": "ter"
+  },
+  {
+    "raw_value": "terrace",
+    "long_form": "terrace",
+    "normalized": "ter"
+  },
+  {
+    "raw_value": "throughway",
+    "long_form": "throughway",
+    "normalized": "trwy"
+  },
+  {
+    "raw_value": "trace",
+    "long_form": "trace",
+    "normalized": "trce"
+  },
+  {
+    "raw_value": "traces",
+    "long_form": "trace",
+    "normalized": "trce"
+  },
+  {
+    "raw_value": "trce",
+    "long_form": "trace",
+    "normalized": "trce"
+  },
+  {
+    "raw_value": "track",
+    "long_form": "track",
+    "normalized": "trak"
+  },
+  {
+    "raw_value": "tracks",
+    "long_form": "track",
+    "normalized": "trak"
+  },
+  {
+    "raw_value": "trak",
+    "long_form": "track",
+    "normalized": "trak"
+  },
+  {
+    "raw_value": "trk",
+    "long_form": "track",
+    "normalized": "trak"
+  },
+  {
+    "raw_value": "trks",
+    "long_form": "track",
+    "normalized": "trak"
+  },
+  {
+    "raw_value": "trafficway",
+    "long_form": "trafficway",
+    "normalized": "trfy"
+  },
+  {
+    "raw_value": "trfy",
+    "long_form": "trafficway",
+    "normalized": "trfy"
+  },
+  {
+    "raw_value": "tr",
+    "long_form": "trail",
+    "normalized": "trl"
+  },
+  {
+    "raw_value": "trail",
+    "long_form": "trail",
+    "normalized": "trl"
+  },
+  {
+    "raw_value": "trails",
+    "long_form": "trail",
+    "normalized": "trl"
+  },
+  {
+    "raw_value": "trl",
+    "long_form": "trail",
+    "normalized": "trl"
+  },
+  {
+    "raw_value": "trls",
+    "long_form": "trail",
+    "normalized": "trl"
+  },
+  {
+    "raw_value": "tunel",
+    "long_form": "tunnel",
+    "normalized": "tunl"
+  },
+  {
+    "raw_value": "tunl",
+    "long_form": "tunnel",
+    "normalized": "tunl"
+  },
+  {
+    "raw_value": "tunls",
+    "long_form": "tunnel",
+    "normalized": "tunl"
+  },
+  {
+    "raw_value": "tunnel",
+    "long_form": "tunnel",
+    "normalized": "tunl"
+  },
+  {
+    "raw_value": "tunnels",
+    "long_form": "tunnel",
+    "normalized": "tunl"
+  },
+  {
+    "raw_value": "tunnl",
+    "long_form": "tunnel",
+    "normalized": "tunl"
+  },
+  {
+    "raw_value": "tpk",
+    "long_form": "turnpike",
+    "normalized": "tpke"
+  },
+  {
+    "raw_value": "tpke",
+    "long_form": "turnpike",
+    "normalized": "tpke"
+  },
+  {
+    "raw_value": "trnpk",
+    "long_form": "turnpike",
+    "normalized": "tpke"
+  },
+  {
+    "raw_value": "trpk",
+    "long_form": "turnpike",
+    "normalized": "tpke"
+  },
+  {
+    "raw_value": "turnpike",
+    "long_form": "turnpike",
+    "normalized": "tpke"
+  },
+  {
+    "raw_value": "turnpk",
+    "long_form": "turnpike",
+    "normalized": "tpke"
+  },
+  {
+    "raw_value": "underpass",
+    "long_form": "underpass",
+    "normalized": "upas"
+  },
+  {
+    "raw_value": "un",
+    "long_form": "union",
+    "normalized": "un"
+  },
+  {
+    "raw_value": "union",
+    "long_form": "union",
+    "normalized": "un"
+  },
+  {
+    "raw_value": "unions",
+    "long_form": "unions",
+    "normalized": "uns"
+  },
+  {
+    "raw_value": "valley",
+    "long_form": "valley",
+    "normalized": "vly"
+  },
+  {
+    "raw_value": "vally",
+    "long_form": "valley",
+    "normalized": "vly"
+  },
+  {
+    "raw_value": "vlly",
+    "long_form": "valley",
+    "normalized": "vly"
+  },
+  {
+    "raw_value": "vly",
+    "long_form": "valley",
+    "normalized": "vly"
+  },
+  {
+    "raw_value": "valleys",
+    "long_form": "valleys",
+    "normalized": "vlys"
+  },
+  {
+    "raw_value": "vlys",
+    "long_form": "valleys",
+    "normalized": "vlys"
+  },
+  {
+    "raw_value": "vdct",
+    "long_form": "viaduct",
+    "normalized": "via"
+  },
+  {
+    "raw_value": "via",
+    "long_form": "viaduct",
+    "normalized": "via"
+  },
+  {
+    "raw_value": "viadct",
+    "long_form": "viaduct",
+    "normalized": "via"
+  },
+  {
+    "raw_value": "viaduct",
+    "long_form": "viaduct",
+    "normalized": "via"
+  },
+  {
+    "raw_value": "view",
+    "long_form": "view",
+    "normalized": "vw"
+  },
+  {
+    "raw_value": "vw",
+    "long_form": "view",
+    "normalized": "vw"
+  },
+  {
+    "raw_value": "views",
+    "long_form": "views",
+    "normalized": "vws"
+  },
+  {
+    "raw_value": "vws",
+    "long_form": "views",
+    "normalized": "vws"
+  },
+  {
+    "raw_value": "vill",
+    "long_form": "village",
+    "normalized": "vlg"
+  },
+  {
+    "raw_value": "villag",
+    "long_form": "village",
+    "normalized": "vlg"
+  },
+  {
+    "raw_value": "village",
+    "long_form": "village",
+    "normalized": "vlg"
+  },
+  {
+    "raw_value": "villg",
+    "long_form": "village",
+    "normalized": "vlg"
+  },
+  {
+    "raw_value": "villiage",
+    "long_form": "village",
+    "normalized": "vlg"
+  },
+  {
+    "raw_value": "vlg",
+    "long_form": "village",
+    "normalized": "vlg"
+  },
+  {
+    "raw_value": "villages",
+    "long_form": "villages",
+    "normalized": "vlgs"
+  },
+  {
+    "raw_value": "vlgs",
+    "long_form": "villages",
+    "normalized": "vlgs"
+  },
+  {
+    "raw_value": "ville",
+    "long_form": "ville",
+    "normalized": "vl"
+  },
+  {
+    "raw_value": "vl",
+    "long_form": "ville",
+    "normalized": "vl"
+  },
+  {
+    "raw_value": "vis",
+    "long_form": "vista",
+    "normalized": "vis"
+  },
+  {
+    "raw_value": "vist",
+    "long_form": "vista",
+    "normalized": "vis"
+  },
+  {
+    "raw_value": "vista",
+    "long_form": "vista",
+    "normalized": "vis"
+  },
+  {
+    "raw_value": "vst",
+    "long_form": "vista",
+    "normalized": "vis"
+  },
+  {
+    "raw_value": "vsta",
+    "long_form": "vista",
+    "normalized": "vis"
+  },
+  {
+    "raw_value": "walk",
+    "long_form": "walk",
+    "normalized": "walk"
+  },
+  {
+    "raw_value": "walks",
+    "long_form": "walks",
+    "normalized": "walk"
+  },
+  {
+    "raw_value": "wall",
+    "long_form": "wall",
+    "normalized": "wall"
+  },
+  {
+    "raw_value": "way",
+    "long_form": "way",
+    "normalized": "way"
+  },
+  {
+    "raw_value": "wy",
+    "long_form": "way",
+    "normalized": "way"
+  },
+  {
+    "raw_value": "ways",
+    "long_form": "ways",
+    "normalized": "ways"
+  },
+  {
+    "raw_value": "well",
+    "long_form": "well",
+    "normalized": "wl"
+  },
+  {
+    "raw_value": "wells",
+    "long_form": "wells",
+    "normalized": "wls"
+  },
+  {
+    "raw_value": "wls",
+    "long_form": "wells",
+    "normalized": "wls"
+  }
+]

@@ -22,6 +22,9 @@
     <namespace>CRM/NYSS/Export</namespace>
     <format>26.10.3</format>
   </civix>
+  <requires>
+    <ext>gov.nysenate.dedupe</ext>
+  </requires>
   <mixins>
     <mixin>scan-classes@1.0.0</mixin>
     <mixin>smarty@1.0.3</mixin>
