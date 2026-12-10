@@ -1,0 +1,7 @@
+<div af-fieldset="">
+  <div class="af-container af-layout-inline">
+    <af-field name="type" defn="{input_attrs: {placeholder: '🔍 Activity Types'}, input_type: 'Select', label: false, required: false}" />
+    <af-field name="details" defn="{label: false, input_attrs: {placeholder: '🔍 Details'}}" />
+  </div>
+  <crm-search-display-table search-name="NYSS_Website_Activities" display-name="NYSS_Website_Activity_Tab" filters="{contact_id: options.contact_id}"></crm-search-display-table>
+</div>
