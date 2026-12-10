@@ -31,23 +31,6 @@ function webintegration_civicrm_enable() {
 
 //TODO eventually move all related customizations to this extension
 
-/**
- * Implements hook_civicrm_merge().
- *
- * nyss_web_account isn't a CiviCRM-managed DAO entity.
- * So, we register it here so its contact_id gets reassigned to the surviving
- * contact instead of staying orphaned on the deleted one.
- * @todo Make it a DAO entity??? Maybe???
- * @link http://wiki.civicrm.org/confluence/display/CRMDOC/hook_civicrm_merge
- */
-#[CRM_NYSS_Attribute_IssueRef('19007')]
-function webintegration_civicrm_merge($type, &$data, $mainId = NULL, $otherId = NULL, $tables = NULL) {
-  // NYSS #19007
-  if ($type === 'cidRefs') {
-    $data['nyss_web_account'][] = 'contact_id';
-  }
-}
-
 function webintegration_civicrm_alterMenu(&$items) {
   $items['civicrm/nyss/dashlet/webintegration/unmatched'] = [
     'title' => 'Website Inbox Messages',

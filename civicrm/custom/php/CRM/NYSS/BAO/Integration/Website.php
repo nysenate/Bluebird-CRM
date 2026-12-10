@@ -658,40 +658,6 @@ class CRM_NYSS_BAO_Integration_Website
   } //processPetition()
 
 
-  /*
-   * process account records in the custom nyss_web_account table
-   */
-  static function processAccount($contactId, $action, $params, $created_date)
-  {
-    switch ($action) {
-      case 'account created':
-      case 'created': // new way of saying "account created"
-      case 'account deleted':
-      case 'login':
-      case 'logout':
-        $sql = "
-          INSERT INTO nyss_web_account
-          (contact_id, action, created_date)
-          VALUES
-          ({$contactId}, '{$action}', '{$created_date}')
-        ";
-        CRM_Core_DAO::executeQuery($sql);
-        break;
-
-      default:
-        return [
-          'is_error' => 1,
-          'error_message' => 'Unable to determine account action',
-          'contactId' => $contactId,
-          'action' => $action,
-          'params' => $params,
-        ];
-    }
-
-    return ['is_error' => 0, 'version' => 3];
-  } //processAccount()
-
-
   static function processProfile($contactId, $action, $params, $row)
   {
     //CRM_Core_Error::debug_var('processProfile $row', $row);
@@ -952,32 +918,6 @@ class CRM_NYSS_BAO_Integration_Website
       'contact_id' => $contactId,
     ];
   } //processSurvey()
-
-
-  /*
-   * get web account history for a contact
-   */
-  static function getAccountHistory($cid)
-  {
-    $sql = "
-      SELECT *
-      FROM nyss_web_account
-      WHERE contact_id = {$cid}
-      ORDER BY created_date DESC
-      LIMIT 50
-    ";
-    $r = CRM_Core_DAO::executeQuery($sql);
-
-    $rows = [];
-    while ($r->fetch()) {
-      $rows[] = [
-        'action' => $r->action,
-        'created' => date('F jS, Y g:i A', strtotime($r->created_date)),
-      ];
-    }
-
-    return $rows;
-  } // getAccountHistory()
 
 
   /*
