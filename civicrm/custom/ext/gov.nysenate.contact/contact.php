@@ -801,15 +801,6 @@ function contact_civicrm_tabset($tabsetName, &$tabs, $context) {
           'title' => 'Website Tags',
           'weight' => 500
         ];
-
-        $url_activity = CRM_Utils_System::url('civicrm/nyss/web/activitystream',
-          "reset=1&snippet=1&force=1&cid={$context['contact_id']}");
-        $tabs[] = [
-          'id' => 'nyss_web_activitystream',
-          'url' => $url_activity,
-          'title' => 'Website Activity',
-          'weight' => 500
-        ];
       }
 
       // NYSS #5184, #5185
