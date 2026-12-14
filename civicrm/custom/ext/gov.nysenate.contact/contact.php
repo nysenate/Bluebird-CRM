@@ -47,6 +47,17 @@ function contact_civicrm_enable() {
   _contact_civix_civicrm_enable();
 }
 
+/**
+ * Implements hook_civicrm_permission().
+ */
+#[CRM_NYSS_Attribute_IssueRef('3598')]
+function contact_civicrm_permission(&$permissions) {
+  $permissions['delete contacts permanently'] = [
+    'label' => E::ts('Bluebird: Permanently Delete Contacts'),
+    'description' => E::ts('Show the "Delete Permanently" actions for contacts in the trash.'),
+  ];
+}
+
 function contact_civicrm_pageRun(&$page) {
   //Civi::log()->debug('contact_civicrm_pageRun', array('page' => $page));
 

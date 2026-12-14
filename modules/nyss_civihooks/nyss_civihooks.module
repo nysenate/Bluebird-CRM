@@ -128,9 +128,6 @@ function nyss_civihooks_permission() {
     'export print production files' => [
       'title' => t('Bluebird: Export Print Production Files'),
     ],
-    'delete contacts permanently' => [
-      'title' => t('Bluebird: Permanently Delete Contacts'),
-    ],
     'administer district' => [
       'title' => t('Bluebird: Access District Admin Tasks'),
     ],
