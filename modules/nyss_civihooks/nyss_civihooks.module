@@ -131,9 +131,6 @@ function nyss_civihooks_permission() {
     'import print production' => [
       'title' => t('Bluebird: Access Print Production Import Tool'),
     ],
-    'administer inbox polling' => [
-      'title' => t('Bluebird: Access Inbox Polling'),
-    ],
   ];
 }
 

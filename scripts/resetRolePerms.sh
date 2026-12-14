@@ -78,7 +78,7 @@ sql="
     (3, 'access CiviReport', 'civicrm'),
     (3, 'access Contact Dashboard', 'civicrm'),
     (3, 'access deleted contacts', 'civicrm'),
-    (3, 'access inbox polling', 'nyss_civihooks'),
+    (3, 'access inbox polling', 'civicrm'),
     (3, 'access my cases and activities', 'civicrm'),
     (3, 'access Report Criteria', 'civicrm'),
     (3, 'access uploaded files', 'civicrm'),
@@ -382,7 +382,7 @@ sql="
     (10, 'access CiviReport', 'civicrm'),
     (10, 'access Contact Dashboard', 'civicrm'),
     (10, 'access deleted contacts', 'civicrm'),
-    (10, 'access inbox polling', 'nyss_civihooks'),
+    (10, 'access inbox polling', 'civicrm'),
     (10, 'access my cases and activities', 'civicrm'),
     (10, 'access Report Criteria', 'civicrm'),
     (10, 'access uploaded files', 'civicrm'),
@@ -503,7 +503,7 @@ sql="
     (18, 'view all contacts', 'civicrm'),
     (18, 'view my contact', 'civicrm'),
 
-    (19, 'access inbox polling', 'nyss_civihooks'),
+    (19, 'access inbox polling', 'civicrm'),
     (19, 'edit inbound email basic information', 'civicrm'),
     (19, 'edit inbound email basic information and content', 'civicrm');
 "
