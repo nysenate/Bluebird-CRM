@@ -21,6 +21,8 @@
 # - NYSS #3598 - 'delete contacts permanently' is now defined by the
 #   gov.nysenate.contact extension instead of the nyss_civihooks Drupal
 #   module; reset role perms so existing grants move to module 'civicrm'
+# - 'administer district' is now defined by the gov.nysenate.dao
+#   extension instead of the nyss_civihooks Drupal module (same role reset)
 #
 # Project: BluebirdCRM
 # Authors: Nate Frank
@@ -83,7 +85,7 @@ else
   echo "$prog: website.local.db.name is not set for $instance; skipping the archive table update" >&2
 fi
 
-## reset role perms; 'delete contacts permanently' grants move to module civicrm -- NYSS #3598
+## reset role perms; 'delete contacts permanently' and 'administer district' grants move to module civicrm -- NYSS #3598
 $resetRoles $instance
 
 ## clear cache again
