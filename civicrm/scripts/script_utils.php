@@ -8,16 +8,43 @@
 
 define('SCRIPT_UTILS_CIVIROOT', realpath(dirname(__FILE__).'/../core'));
 
+// In Preparation for BLUEBIRD 4.0: If civicrm.standalone.php exists, assume we're running standalone
+define('SCRIPT_UTILS_STANDALONE_BOOT', dirname(__DIR__, 2).'/civicrm.standalone.php');
+
+/**
+ * Added in preparation for Bluebird 4.0, which removes the Drupal architecture and moves us to Civi Standalone.
+ * @return bool
+ */
+function is_standalone()
+{
+  return file_exists(SCRIPT_UTILS_STANDALONE_BOOT);
+} // is_standalone()
 
 function is_cli_script()
 {
   return php_sapi_name() == "cli";
 } // is_cli_script()
 
+/**
+ * BLUEBIRD 4.0: user framework script initialization
+ * @return void
+ */
+function uf_script_init()
+{
+  // This will need to change for CiviCRM Standalone
+  drupal_script_init();
+}
 
-
+/**
+ * @deprecated use uf_script_init() instead
+ * @return void
+ */
 function drupal_script_init()
 {
+  // BLUEBIRD 4.0: Temporary. Skip drupal init in standalone mode. Ultimately, this function will go away.
+  if (is_standalone()) {
+    return;
+  }
   define('DRUPAL_ROOT', realpath(__DIR__.'/../../drupal'));
   $oldwd = getcwd();
   chdir(DRUPAL_ROOT);
@@ -28,7 +55,6 @@ function drupal_script_init()
   drupal_bootstrap(DRUPAL_BOOTSTRAP_FULL);
   chdir($oldwd);
 } // drupal_script_init()
-
 
 function civicrm_script_init($shopts = "", $longopts = array(), $session = true)
 {
@@ -48,7 +74,12 @@ function civicrm_script_init($shopts = "", $longopts = array(), $session = true)
     $myopts = civicrm_script_init_http($longopts);
   }
   if ($myopts) {
-    require_once SCRIPT_UTILS_CIVIROOT.'/civicrm.config.php';
+    // in preparation for BLUEBIRD 4.0: Temporary switch to force standalone to work.
+    if (is_standalone()) {
+      require_once SCRIPT_UTILS_STANDALONE_BOOT;
+    } else {
+      require_once SCRIPT_UTILS_CIVIROOT.'/civicrm.config.php';
+    }
     // If running from web server, or if a username was provided, then
     // authenticate the user.  This allows us to run anonymously from the CLI.
     if ($force_auth || $myopts['user']) {
@@ -57,8 +88,6 @@ function civicrm_script_init($shopts = "", $longopts = array(), $session = true)
   }
   return $myopts;
 } // civicrm_script_init()
-
-
 
 function civicrm_script_init_cli($shopts, $longopts, $session = true)
 {
@@ -93,8 +122,6 @@ function civicrm_script_init_cli($shopts, $longopts, $session = true)
   return $myopts;
 } // civicrm_script_init_cli()
 
-
-
 function civicrm_script_init_http($longopts)
 {
   // In the HTTP request, look for the provided options, plus User and Pass.
@@ -102,8 +129,6 @@ function civicrm_script_init_http($longopts)
   $longopts = array_merge($longopts, array("user=", "pass="));
   return process_url_args($longopts);
 } // civicrm_script_init_http()
-
-
 
 function add_packages_to_include_path($session = true)
 {
@@ -117,8 +142,6 @@ function add_packages_to_include_path($session = true)
   return $old_incpath;
 } // add_packages_to_include_path()
 
-
-
 function add_scripts_to_include_path($session = true)
 {
   $old_incpath = set_include_path(dirname(__FILE__).PATH_SEPARATOR.get_include_path());
@@ -127,8 +150,6 @@ function add_scripts_to_include_path($session = true)
   }
   return $old_incpath;
 } // add_scripts_to_include_path()
-
-
 
 function process_cli_args($shopts, $longopts, $keepnulls = true)
 {
@@ -180,8 +201,6 @@ function process_cli_args($shopts, $longopts, $keepnulls = true)
   return $optlist;
 } // process_cli_args()
 
-
-
 function process_url_args($longopts, $keepnulls = true)
 {
   $optlist = array();
@@ -202,8 +221,6 @@ function process_url_args($longopts, $keepnulls = true)
   return $optlist;
 } // process_url_args()
 
-
-
 function civicrm_script_usage()
 {
   $usage = '[--user|-U username]  [--pass|-P password]';
@@ -215,12 +232,10 @@ function civicrm_script_usage()
   }
 } // civicrm_script_usage()
 
-
 function get_elapsed_time($start_time = 0)
 {
   return microtime(true) - $start_time;
 } // get_elapsed_time()
-
 
 abstract class LogLevel
 {
@@ -257,13 +272,11 @@ function set_bbscript_log_level($lvl)
   }
 } // set_bbscript_log_level()
 
-
 function get_bbscript_log_level()
 {
   global $bbscript_log_level;
   return $bbscript_log_level;
 } // get_bbscript_log_level()
-
 
 function bbscript_log($lvl, $msg, $var = null)
 {
@@ -299,7 +312,6 @@ function bbscript_log($lvl, $msg, $var = null)
     }
   }
 } // bbscript_log()
-
 
 function bb_mysql_query($query, $db, $exit_on_fail = false)
 {

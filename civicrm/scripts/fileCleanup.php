@@ -26,7 +26,7 @@ if ($optlist === null) {
   exit(1);
 }
 
-//drupal_script_init();
+//uf_script_init();
 $file_action = $optlist['file-action'] ? $optlist['file-action'] : 'list';
 $db_action = $optlist['db-action'] ? $optlist['db-action'] : 'list';
 $allowedActions = array('list', 'archive', 'delete');

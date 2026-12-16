@@ -11,7 +11,6 @@ $prog = basename(__FILE__);
 require_once 'script_utils.php';
 $optList = civicrm_script_init("d", array('debug'), FALSE);
 
-drupal_script_init();
 $bbcfg = get_bluebird_instance_config();
 
 require_once 'CRM/Core/Config.php';

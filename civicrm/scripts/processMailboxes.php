@@ -101,7 +101,7 @@ if ($optlist === null) {
   exit(1);
 }
 
-drupal_script_init();
+uf_script_init();
 
 if (!empty($optlist['log-level'])) {
   set_bbscript_log_level($optlist['log-level']);
