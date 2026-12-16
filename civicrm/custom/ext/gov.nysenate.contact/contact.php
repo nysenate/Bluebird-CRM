@@ -11,16 +11,6 @@ use CRM_NYSS_Contact_ExtensionUtil as E;
 function contact_civicrm_config(&$config) {
   _contact_civix_civicrm_config($config);
 
-  $session = CRM_Core_Session::singleton();
-
-  //NYSS JobID handling
-  $jobID = $session->get('jobID');
-  if ($jobID) {
-    CRM_Core_DAO::executeQuery('SET @jobID = %1',
-      [1 => [$jobID, 'String']]
-    );
-  }
-
   //prevent multiple calls
   if (isset(Civi::$statics[__FUNCTION__])) { return; }
   Civi::$statics[__FUNCTION__] = 1;

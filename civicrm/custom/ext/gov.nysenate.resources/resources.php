@@ -67,7 +67,6 @@ function resources_civicrm_coreResourceList(&$list, $region) {
   Civi::resources()->addScriptFile('gov.nysenate.resources', 'js/jquery-fieldselection.js', 10, 'html-header');
 
   if (!CRM_NYSS_BAO_NYSS::isPublicUrl()) {
-    Civi::resources()->addScriptFile('gov.nysenate.resources', 'js/jobId.js');
     Civi::resources()->addScriptFile('gov.nysenate.resources', 'js/menuBar.js');
   }
 
