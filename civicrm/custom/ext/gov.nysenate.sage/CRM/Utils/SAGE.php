@@ -360,9 +360,9 @@ class CRM_Utils_SAGE
     }
     return $ret;
   }
-  
+
   /**
-  * Performs a bluebird lookup by address and assigns geocode and district information to {$values}.
+  * Performs a lookup by address and assigns geocode and district information to {$values}.
   *
   * @param array   &$values              An array representing address, geocode, and district values.
   * @param boolean $overwrite_districts  If true, districts will be written by default to {$values}.
@@ -381,8 +381,8 @@ class CRM_Utils_SAGE
       $values['state_province'] = CRM_Core_PseudoConstant::stateProvinceAbbreviation($values['state_province_id']);
     }
 
-    // Construct and send the Bluebird API request.
-    $url = '/district/bluebird';
+    // Construct and send the SAGE API request.
+    $url = '/district/assign';
     $params = [
         'addr1' => str_replace(',', '', $addr),
         'city' => $values['city'] ?? "",

@@ -115,8 +115,7 @@ $NULLIFY_INSTATE = ['CD', 'SD', 'AD', 'ED'];
 $NULLIFY_OUTOFSTATE = $DIST_FIELDS;
 
 // Construct the url with all our options...
-//$batch_url = "$sage_base/district/bluebird/batch?key=$sage_key&useGeocoder=".($opt_usegeocoder ? "1&geocoder=$opt_usegeocoder" : "0")."&useShapefiles=".($opt_useshapefiles ? 1 : 0);
-$batch_url = "$sage_base/district/bluebird/batch";
+$batch_url = "$sage_base/district/assign/batch";
 bbscript_log(LL::DEBUG, "batch_url={$batch_url}");
 
 // Track the full time it takes to run the redistricting process.

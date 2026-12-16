@@ -236,7 +236,7 @@ class CRM_SAGE_ApiIntegrationTest extends \PHPUnit\Framework\TestCase implements
   }
 
   /**
-   * Contract test for the /district/bluebird response shape that lookup()
+   * Contract test for the /district/assign response shape that lookup()
    * parses. Calls callSAGE() directly (bypassing lookup()'s own
    * state-mutation logic) so a failure points precisely at which field
    * changed, rather than surfacing as a generic assertTrue(false) in
@@ -247,7 +247,7 @@ class CRM_SAGE_ApiIntegrationTest extends \PHPUnit\Framework\TestCase implements
    * confirmed separately against the live API before writing this test.
    */
   public function testLookupResponseHasExpectedContractFields(): void {
-    $xml = CRM_Utils_SAGE::callSAGE('/district/bluebird', [
+    $xml = CRM_Utils_SAGE::callSAGE('/district/assign', [
       'addr1' => 'State St',
       'city' => 'Albany',
       'state' => 'NY',
@@ -272,15 +272,8 @@ class CRM_SAGE_ApiIntegrationTest extends \PHPUnit\Framework\TestCase implements
   // -------------------------------------------------------------------------
 
   /**
-   * Two valid addresses should both come back geocoded and
-   * district-assigned. /district/bluebird/batch (the endpoint this method
-   * originally used) was confirmed broken server-side — even a
-   * single-item batch against it 500s, regardless of request format — and
-   * per the SAGE developer, is meant to be replaced by
-   * /district/assign/batch, which performs the same combined
-   * validate+geocode+district-assign operation and returns the same
-   * response shape. batchLookup() now targets that endpoint instead (with
-   * districtStrategy=streetFallback to preserve bluebird's behavior).
+   * Two valid addresses sent through batchLookup() (/district/assign/batch)
+   * should both come back geocoded and district-assigned.
    */
   public function testBatchLookupHandlesMultipleRows(): void {
     $rows = [self::validAddress(), self::secondValidAddress()];
