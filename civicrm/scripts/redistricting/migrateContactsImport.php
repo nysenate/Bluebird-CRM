@@ -54,9 +54,8 @@ class CRM_migrateContactsImport {
 
     require_once 'CRM/Utils/System.php';
 
-    $civicrm_root = $bbcfg_dest['drupal.rootdir'].'/sites/all/modules/civicrm';
     $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
-    /*if (!CRM_Utils_System::loadBootstrap([], FALSE, FALSE, $civicrm_root)) {
+    /*if (!uf_bootstrap()) {
       CRM_Core_Error::debug_log_message('Failed to bootstrap CMS from migrateContactsImport.');
       return FALSE;
     }*/

@@ -71,10 +71,7 @@ class CRM_Integration_Process {
     $bbcfg = get_bluebird_instance_config($this->optlist['site']);
     bbscript_log(LL::DEBUG, 'Bluebird config:', $bbcfg);
 
-    $civicrm_root = $bbcfg['drupal.rootdir'] . '/sites/all/modules/civicrm';
-    $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
-    $_SERVER['REQUEST_METHOD'] = $_SERVER['REQUEST_METHOD'] ?? '';
-    if (!CRM_Utils_System::loadBootstrap([], false, false, $civicrm_root)) {
+    if (!uf_bootstrap()) {
       CRM_Core_Error::debug_log_message('Failed to bootstrap CMS from cleanLogs.');
       return false;
     }

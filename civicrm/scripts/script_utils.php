@@ -36,6 +36,20 @@ function uf_script_init()
 }
 
 /**
+ * BLUEBIRD 4.0: allows CLI scripts to bootstrap the user framework (CMS)
+ * @note This is framework-agnostic. Designed to work with Drupal or Civi Standalone
+ * @note The CMS root (cms.root) is defined in civicrm.settings.php
+ * @note Must follow call to civicrm_script_init()
+ * @return bool
+ */
+function uf_bootstrap()
+{
+  $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+  $_SERVER['REQUEST_METHOD'] = $_SERVER['REQUEST_METHOD'] ?? '';
+  return CRM_Utils_System::loadBootstrap([], FALSE, FALSE);
+} // uf_bootstrap()
+
+/**
  * @deprecated use uf_script_init() instead
  * @return void
  */
