@@ -911,7 +911,7 @@ function contact_civicrm_searchColumns($objectName, &$headers, &$rows, &$selecto
   }
 
   // NYSS #17730 - show nickname on advanced search (this is dependent on a customization in CRM_Contact_Selector)
-  if (get_class($selector) === 'CRM_Contact_Selector_Controller' && sizeof($rows ?? []) && array_key_exists('nick_name',reset($rows))) {
+  if ($selector instanceof CRM_Contact_Selector_Controller && !empty($rows) && array_key_exists('nick_name', reset($rows))) {
       foreach ($rows as &$row) {
           if (!empty($row['nick_name'])) {
               CRM_NYSS_Contact_Utils::showNickName($row['sort_name'], $row['nick_name'] ?? '');
