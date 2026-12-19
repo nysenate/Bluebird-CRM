@@ -174,6 +174,74 @@ class CRM_NYSS_WebIntegration_Upgrader extends CRM_Extension_Upgrader_Base {
     return TRUE;
   }
 
+  /**
+   * Replace legacy websiteActivityStream dashlet with the Afform SearchDisplay
+   * dashlet (afsearchNYSSWebsiteActivityDashlet).
+   */
+  #[CRM_NYSS_Attribute_IssueRef('19482')]
+  public function upgrade_1004() {
+    $this->ctx->log->info('Applying upgrade step 1004 in CRM_NYSS_WebIntegration_Upgrader');
+
+    $oldDashlet = \Civi\Api4\Dashboard::get(FALSE)
+      ->addSelect('id')
+      ->addWhere('name', '=', 'websiteActivityStream')
+      ->execute()
+      ->first();
+
+    if (!$oldDashlet) {
+      return TRUE;
+    }
+
+    // Clear AfformScanner's cache and reconcile managed entities so the new
+    // Afform dashlet exists in civicrm_dashboard during this upgrade step.
+    Civi::cache('long')->clear();
+    \Civi\Api4\Managed::reconcile(FALSE)
+      ->addModule(CRM_NYSS_WebIntegration_ExtensionUtil::LONG_NAME)
+      ->addModule('org.civicrm.afform')
+      ->execute();
+
+    $newDashlet = \Civi\Api4\Dashboard::get(FALSE)
+      ->addSelect('id')
+      ->addWhere('name', '=', 'afsearchNYSSWebsiteActivityDashlet')
+      ->execute()
+      ->first();
+
+    if (!$newDashlet) {
+      throw new \CRM_Core_Exception('New dashlet afsearchNYSSWebsiteActivityDashlet not found after managed entity reconciliation.');
+    }
+
+    $oldId = (int) $oldDashlet['id'];
+    $newId = (int) $newDashlet['id'];
+
+    // Remove legacy assignments for contacts that already have the new dashlet,
+    // then point remaining legacy assignments to the new dashlet.
+    CRM_Core_DAO::executeQuery("
+      DELETE dc_old
+      FROM civicrm_dashboard_contact dc_old
+      INNER JOIN civicrm_dashboard_contact dc_new
+        ON dc_new.contact_id = dc_old.contact_id AND dc_new.dashboard_id = %2
+      WHERE dc_old.dashboard_id = %1
+    ", [
+      1 => [$oldId, 'Integer'],
+      2 => [$newId, 'Integer'],
+    ]);
+
+    CRM_Core_DAO::executeQuery("
+      UPDATE civicrm_dashboard_contact
+      SET dashboard_id = %2
+      WHERE dashboard_id = %1
+    ", [
+      1 => [$oldId, 'Integer'],
+      2 => [$newId, 'Integer'],
+    ]);
+
+    \Civi\Api4\Dashboard::delete(FALSE)
+      ->addWhere('id', '=', $oldId)
+      ->execute();
+
+    return TRUE;
+  }
+
 
   /**
    * Example: Run an external SQL script when the module is uninstalled.

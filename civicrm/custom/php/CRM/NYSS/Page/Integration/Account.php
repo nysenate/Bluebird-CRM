@@ -48,7 +48,20 @@ class CRM_NYSS_Page_Integration_Account extends CRM_Core_Page
     //CRM_Core_Error::debug_var('account page $_REQUEST', $_REQUEST);
 
     $cid = CRM_Utils_Request::retrieve('cid', 'Positive');
-    $account = CRM_NYSS_BAO_Integration_Website::getAccountHistory($cid);
+    $records = \Civi\Api4\NyssWebAccount::get(FALSE)
+      ->addSelect('action', 'created_date')
+      ->addWhere('contact_id', '=', $cid)
+      ->addOrderBy('created_date', 'DESC')
+      ->setLimit(50)
+      ->execute();
+
+    $account = [];
+    foreach ($records as $record) {
+      $account[] = [
+        'action' => $record['action'],
+        'created' => date('F jS, Y g:i A', strtotime($record['created_date'])),
+      ];
+    }
     //CRM_Core_Error::debug_var('account page $account', $account);
 
     $this->assign('account', $account);

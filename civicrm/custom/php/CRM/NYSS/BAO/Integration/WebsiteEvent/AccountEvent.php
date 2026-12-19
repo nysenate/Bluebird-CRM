@@ -36,16 +36,16 @@ class CRM_NYSS_BAO_Integration_WebsiteEvent_AccountEvent extends \CRM_NYSS_BAO_I
   }
 
   protected function processAccount(int $contact_id): void {
-    // Not much is done with $params. So, using empty stdClass.
-    $result = CRM_NYSS_BAO_Integration_Website::processAccount(
-      $contact_id,
-      $this->getEventAction(),
-      new stdClass(),
-      $this->event_data->getCreatedAt()
-    );
-    if ($result['is_error'] == 1) {
-      throw new Exception("Error processing account: " . $result['error_message']);
+    $action = $this->getEventAction();
+    if (!array_key_exists($action, CRM_NYSS_WebIntegration_BAO_NyssWebAccount::accountActions())) {
+      throw new Exception("Error processing account: Unable to determine account action");
     }
+
+    \Civi\Api4\NyssWebAccount::create(FALSE)
+      ->addValue('contact_id', $contact_id)
+      ->addValue('action', $action)
+      ->addValue('created_date', $this->event_data->getCreatedAt())
+      ->execute();
   }
 
   protected function processProfile(int $contact_id): void {
