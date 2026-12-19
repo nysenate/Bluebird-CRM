@@ -34,10 +34,10 @@ function webintegration_civicrm_enable() {
 /**
  * Implements hook_civicrm_merge().
  *
- * nyss_web_account and nyss_web_activity aren't CiviCRM-managed DAO entities.
- * So, we register them here so their contact_id gets reassigned to the surviving
+ * nyss_web_account isn't a CiviCRM-managed DAO entity.
+ * So, we register it here so its contact_id gets reassigned to the surviving
  * contact instead of staying orphaned on the deleted one.
- * @todo Make them DAO entities??? Maybe???
+ * @todo Make it a DAO entity??? Maybe???
  * @link http://wiki.civicrm.org/confluence/display/CRMDOC/hook_civicrm_merge
  */
 #[CRM_NYSS_Attribute_IssueRef('19007')]
@@ -45,7 +45,6 @@ function webintegration_civicrm_merge($type, &$data, $mainId = NULL, $otherId = 
   // NYSS #19007
   if ($type === 'cidRefs') {
     $data['nyss_web_account'][] = 'contact_id';
-    $data['nyss_web_activity'][] = 'contact_id';
   }
 }
 
