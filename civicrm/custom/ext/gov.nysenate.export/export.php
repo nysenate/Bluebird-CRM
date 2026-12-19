@@ -171,19 +171,17 @@ function export_civicrm_export($exportTempTable, $headerRows, $sqlColumns, $expo
 
   //4426 change street suffix to long form
   if ($_POST['street_long'] == 1) {
-    //construct pattern array from address_abbreviations
+    //construct pattern array from AddressAbbreviation APIv4 entity
     $patReplace = [];
 
-    $sql = "
-      SELECT DISTINCT normalized, long_form
-      FROM address_abbreviations;
-    ";
-    $dao = CRM_Core_DAO::executeQuery($sql);
+    $abbreviations = \Civi\Api4\AddressAbbreviation::get(FALSE)
+      ->addSelect('normalized', 'long_form')
+      ->addOrderBy('id', 'ASC')
+      ->execute();
 
-    while($dao->fetch()) {
-      $patReplace[$dao->normalized] = $dao->long_form;
+    foreach ($abbreviations as $abbr) {
+      $patReplace[$abbr['normalized']] = $abbr['long_form'];
     }
-    $dao->free();
     //CRM_Core_Error::debug('patReplace', $patReplace);exit();
 
     //get street_address for all records from the temp table

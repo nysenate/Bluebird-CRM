@@ -28,5 +28,7 @@
   </classloader>
   <mixins>
     <mixin>scan-classes@1.0.0</mixin>
+    <mixin>entity-types-php@2.0.0</mixin>
   </mixins>
+  <upgrader>CiviMix\Schema\Dedupe\AutomaticUpgrader</upgrader>
 </extension>

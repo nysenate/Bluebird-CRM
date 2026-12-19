@@ -63,9 +63,9 @@ fi
 
 
 if [ $rebuildTables -eq 1 ]; then
-    #Update suffixes tables
-    echo "Rebuilding Suffix tables."
-    $execSql $instance -f $dedupe_dir/output/suffixes.sql
+    #Seed address_abbreviations via CiviCRM APIv4
+    echo "Seeding AddressAbbreviation records."
+    $script_dir/cv.sh $instance ev "CRM_NYSS_Dedupe_Upgrader::seedAddressAbbreviations(TRUE);"
 
     #Update nickname tables
     echo "Rebuilding Nickname tables."
