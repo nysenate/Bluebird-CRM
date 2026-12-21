@@ -144,29 +144,6 @@ function mail_civicrm_enable() {
   _mail_civix_civicrm_enable();
 }
 
-/**
- * Implements hook_civicrm_angularModules().
- *
- * Generate a list of Angular modules.
- *
- * Note: This hook only runs in CiviCRM 4.5+. It may
- * use features only available in v4.6+.
- *
- * @link http://wiki.civicrm.org/confluence/display/CRMDOC/hook_civicrm_caseTypes
- */
-function mail_civicrm_angularModules(&$angularModules) {
-  //13780 office admins and managers can delete mailing templates
-  if (!empty($angularModules['crmMosaico'])) {
-    //Civi::log()->debug(__FUNCTION__, ['angularModules[crmMosaico]' => $angularModules['crmMosaico']]);
-
-    if (CRM_NYSS_BAO_NYSS::checkUserRole('Office Administrator') ||
-      CRM_NYSS_BAO_NYSS::checkUserRole('Office Manager')
-    ) {
-      $angularModules['crmMosaico']['settings']['canDelete'] = 1;
-    }
-  }
-}
-
 #[CRM_NYSS_Attribute_IssueRef('13402','11041','14402','13305','12136','17587')]
 function mail_civicrm_alterAngular(\Civi\Angular\Manager $angular) {
   //inject mailing form options
@@ -675,22 +652,6 @@ function mail_civicrm_apiWrappers(&$wrappers, $apiRequest) {
     ]);*/
 
     $wrappers[] = new CRM_NYSS_Mail_APIWrapper();
-  }
-}
-
-function mail_civicrm_alterAPIPermissions($entity, $action, &$params, &$permissions) {
-  /*Civi::log()->debug(__FUNCTION__, [
-    'entity' => $entity,
-    'action' => $action,
-    'params' => $params,
-    'permissions' => $permissions,
-  ]);*/
-
-  if ($entity == 'mosaico_template' && $action == 'delete' &&
-    (CRM_NYSS_BAO_NYSS::checkUserRole('Office Administrator') ||
-      CRM_NYSS_BAO_NYSS::checkUserRole('Office Manager'))
-  ) {
-    $params['check_permissions'] = FALSE;
   }
 }
 
