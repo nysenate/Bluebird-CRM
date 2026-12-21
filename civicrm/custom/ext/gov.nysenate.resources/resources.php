@@ -66,7 +66,9 @@ function resources_civicrm_coreResourceList(&$list, $region) {
   Civi::resources()->addScriptFile('gov.nysenate.resources', 'js/jquery.tokeninput.js', 10, 'html-header');
   Civi::resources()->addScriptFile('gov.nysenate.resources', 'js/jquery-fieldselection.js', 10, 'html-header');
 
-  if (!CRM_NYSS_BAO_NYSS::isPublicUrl()) {
+  // menuBar.js only needed when core loads crm.menubar.js
+  $has_menubar = in_array('js/crm.menubar.js', $list, TRUE);
+  if ($has_menubar) {
     Civi::resources()->addScriptFile('gov.nysenate.resources', 'js/menuBar.js');
   }
 
