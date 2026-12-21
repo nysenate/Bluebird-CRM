@@ -3579,8 +3579,7 @@ class CRM_Report_Form extends CRM_Core_Form {
     }
     else {
       //NYSS 4619 need to look for row count in two ways
-      $countSelected = $this->get('_contactSelected');
-      $rowCount = (!empty($countSelected) && is_array($countSelected)) ? count($countSelected) : count($rows ?? []);
+      $rowCount = $this->get('_contactSelectedCount') ?? count($rows ?? []);
       //CRM_Core_Error::debug_var('$rowCount', $rowCount);
       if ($rowCount > $maxCountAllowed && !CRM_NYSS_BAO_NYSS::isAdmin()) {
         $msg = 'You cannot print, export, or generate a PDF for reports with more than 10,000 records. Please adjust your criteria to reduce the report size and try again.';
