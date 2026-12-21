@@ -116,6 +116,7 @@ class CRM_NYSS_BAO_NYSS {
     return $mailDelivered;
   }
 
+  /** @deprecated currently unused */
   static function getProtectedProperty($prop, $obj) {
     $reflection = new ReflectionClass($obj);
     $property = $reflection->getProperty($prop);
@@ -124,50 +125,22 @@ class CRM_NYSS_BAO_NYSS {
     return $property->getValue($obj);
   }
 
-  static function checkUserRole($role) {
-    global $user;
-
-    if (in_array($role, $user->roles)) {
-      return TRUE;
-    }
-
-    return FALSE;
-  }
-
   /**
    * @return bool
    *
    * simple helper to determine if the logged in user is considered an admin user
+   * (has 'administer CiviCRM')
    */
   static function isAdmin() {
-    global $user;
-
-    if ($user->uid == 1) {
-      return TRUE;
-    }
-
-    if (is_array($user->roles) && in_array('Administrator', $user->roles)) {
-      return TRUE;
-    }
-
-    return FALSE;
-  }
-
-  /**
-   * @return bool
-   *
-   * determine if the current page is a public page
-   */
-  static function isPublicUrl() {
-    global $theme;
-
-    return ($theme == 'BluebirdPublic');
+    return CRM_Core_Permission::check('administer CiviCRM');
   }
 
   /**
    * @param $msg
    *
    * Simple mailing function that piggy-backs on the error reporting extension
+   *
+   * @deprecated currently unused
    */
   static function notifyErrorReportRecipient($subject, $output) {
     $to = Civi::settings()->get('reporterror_mailto');
@@ -191,6 +164,8 @@ class CRM_NYSS_BAO_NYSS {
    *
    * Callback for APIWrapper modification to support quicksearch by Case ID
    * 14379
+   *
+   * @deprecated currently unused (superseded by CRM_NYSS_QuickSearchAPIWrapper, #16774)
    */
   static function getQuickSearchCaseId($params) {
     //Civi::log()->debug(__FUNCTION__, ['params' => $params]);
