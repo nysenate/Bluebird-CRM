@@ -3583,7 +3583,8 @@ class CRM_Report_Form extends CRM_Core_Form {
       //CRM_Core_Error::debug_var('$rowCount', $rowCount);
       if ($rowCount > $maxCountAllowed && !CRM_NYSS_BAO_NYSS::isAdmin()) {
         $msg = 'You cannot print, export, or generate a PDF for reports with more than 10,000 records. Please adjust your criteria to reduce the report size and try again.';
-        CRM_Core_Session::setStatus($msg, ts('Unable to Process Action'), 'error');
+        // stop here, otherwise the page goes on to render every (unpaged) row
+        CRM_Core_Error::statusBounce($msg, CRM_Utils_System::url(CRM_Utils_System::currentPath(), 'reset=1'), ts('Unable to Process Action'));
       }
       //proceed only if we are under the 10k limit or an admin
       else {
