@@ -537,7 +537,7 @@ class CRM_Contact_Selector extends CRM_Core_Selector_Base implements CRM_Core_Se
 
     //NYSS 4979/7319 hack to allow phone searching
     foreach ($headers as $k => $details) {
-      if ($details['name'] == 'Phone') {
+      if (is_array($details) && ($details['name'] ?? NULL) == 'Phone') {
         $headers[$k]['sort'] = 'phone';
         $headers[$k]['direction'] = 4;
       }
@@ -994,7 +994,9 @@ class CRM_Contact_Selector extends CRM_Core_Selector_Base implements CRM_Core_Se
             'weight' => 80,
           ],
         ];
-        if (CRM_Core_Permission::check('delete contacts')) {
+        //NYSS 3598
+        if (CRM_Core_Permission::check('delete contacts') &&
+          CRM_Core_Permission::check('delete contacts permanently')) {
           $links[] = [
             'name' => ts('Delete Permanently'),
             'url' => 'civicrm/contact/view/delete',

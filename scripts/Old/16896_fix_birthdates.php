@@ -13,7 +13,7 @@ if ($optlist === null) {
   exit(1);
 }
 
-drupal_script_init();
+uf_script_init();
 
 $bbcfg = get_bluebird_instance_config();
 

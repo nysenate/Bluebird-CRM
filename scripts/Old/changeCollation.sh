@@ -9,6 +9,10 @@
 # Updated: 2016-09-20
 #
 
+# Don't run this script without reviewing it. The collation is very old and will downgrade the database.
+echo "$(basename $0): disabled - converts tables to utf8mb3 (utf8_unicode_ci) and (these days) this would downgrade a utf8mb4 database. Review before use." >&2
+exit 1
+
 prog=`basename $0`
 script_dir=`dirname $0`
 execSql=$script_dir/execSql.sh

@@ -238,7 +238,7 @@ function _reports_SaveConfirm_actions(&$var, $object) {
 
 function reports_civicrm_alterLogTables(&$logTableSpec) {
   //fix error when viewing log detail report; these shouldn't be referenced in this context
-  if (strpos(current_path(), 'civicrm/report/instance') !== FALSE) {
+  if (strpos((string) CRM_Utils_System::currentPath(), 'civicrm/report/instance') !== FALSE) {
     unset($logTableSpec['civicrm_batch']);
     unset($logTableSpec['civicrm_mailing_abtest']);
     unset($logTableSpec['civicrm_campaign']);

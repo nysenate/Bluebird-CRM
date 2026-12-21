@@ -45,7 +45,6 @@ class CRM_migrateContactsViewFile {
 
     require_once 'CRM/Utils/System.php';
 
-    $civicrm_root = $bbcfg_source['drupal.rootdir'].'/sites/all/modules/civicrm';
     $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 
     //set import folder based on environment

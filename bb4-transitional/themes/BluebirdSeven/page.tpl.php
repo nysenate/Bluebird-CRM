@@ -1,5 +1,5 @@
 <?php
-  //trigger function to handle header construction and job ID
+  //trigger function to handle header construction
   $addlVars = _bbSetupHeader();
 ?>
 
@@ -63,14 +63,6 @@
   </div>
 <?php } ?>
 
-<div id="dialogJobID" style="display: none;">
-  <form action="" method="post" id="formSetJob">
-    Enter a new SOS Job #<br/>
-    <input type="text" id="bbSetJobId" name="bbSetJobId" />
-    <input type="hidden" id="bbClearJobId" name="bbClearJobId" value=0 />
-  </form>
-</div>
-
 <?php
 
 function _bbSetupHeader()
@@ -82,20 +74,6 @@ function _bbSetupHeader()
   // If user is not logged in, return an empty array of parameters.
   if (!$user->uid) {
     return $params;
-  }
-
-  //store job id in db variable and session
-  //Civi::log()->debug('page', array('session' => $_SESSION, 'post' => $_POST));
-  if (!empty($_POST['bbSetJobId']) && empty($_POST['bbClearJobId'])) {
-    $_SESSION['CiviCRM']['jobID'] = $_POST['bbSetJobId'];
-    CRM_Core_DAO::executeQuery('SET @jobID = %1', array(
-      1 => array($_POST['bbSetJobId'], 'String'),
-    ));
-  }
-  //if clearing, set session and db to empty/null
-  elseif (!empty($_POST['bbClearJobId'])) {
-    $_SESSION['CiviCRM']['jobID'] = '';
-    CRM_Core_DAO::executeQuery('SET @jobID = NULL');
   }
 
   //setup header line
@@ -116,20 +94,8 @@ function _bbSetupHeader()
 
   $params['bbheader'] = "<span title='{$rolesList}'>{$contact['display_name']}</span>";
 
-  //setup job dialog
-  $job_roles = array('Superuser', 'SOS', 'Administrator');
-  $jobblock = "<div id='bb-sitejob'>$instance";
-  foreach ($user->roles as $user_role) {
-    if (in_array($user_role, $job_roles)) {
-      $jobId = (isset($_SESSION['CiviCRM']['jobID']) && $_SESSION['CiviCRM']['jobID']) ?
-        '<span id="bbCurrentJobId"> :: '.$_SESSION['CiviCRM']['jobID']."</span>" : '';
-      $jobblock .= " &raquo; [<a href='#' title='Set SOS Job ID' id='bbSetJobId'>Job #</a>{$jobId}]";
-
-      break;
-    }
-  }
-  $jobblock .= '</div>';
-  $params['bbjob'] = $jobblock;
+  //setup instance name display
+  $params['bbjob'] = "<div id='bb-sitejob'>$instance</div>";
 
   //get path to flag if CiviCRM
   $path = explode('/', current_path());

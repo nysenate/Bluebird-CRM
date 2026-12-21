@@ -66,8 +66,9 @@ function resources_civicrm_coreResourceList(&$list, $region) {
   Civi::resources()->addScriptFile('gov.nysenate.resources', 'js/jquery.tokeninput.js', 10, 'html-header');
   Civi::resources()->addScriptFile('gov.nysenate.resources', 'js/jquery-fieldselection.js', 10, 'html-header');
 
-  if (!CRM_NYSS_BAO_NYSS::isPublicUrl()) {
-    Civi::resources()->addScriptFile('gov.nysenate.resources', 'js/jobId.js');
+  // menuBar.js only needed when core loads crm.menubar.js
+  $has_menubar = in_array('js/crm.menubar.js', $list, TRUE);
+  if ($has_menubar) {
     Civi::resources()->addScriptFile('gov.nysenate.resources', 'js/menuBar.js');
   }
 
@@ -76,15 +77,6 @@ function resources_civicrm_coreResourceList(&$list, $region) {
     'maxImageWidth' => 600,
     'maxImageHeight' => 2048,
   ];
-
-  //add special non-Admin css file
-  global $user;
-  $roles = $user->roles;
-  $adminRoles = ['Administrator', 'Superuser'];
-  $isAdmin = array_intersect($adminRoles, $roles);
-  if (empty($isAdmin) && !CRM_NYSS_BAO_NYSS::isPublicUrl()) {
-    CRM_Core_Resources::singleton()->addStyleFile(E::LONG_NAME, 'css/nonAdmin.css');
-  }
 }
 
 function resources_civicrm_alterTemplateFile($formName, &$form, $context, &$tplName) {

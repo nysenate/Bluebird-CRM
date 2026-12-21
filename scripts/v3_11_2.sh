@@ -18,6 +18,12 @@
 #   process.php that writes them runs)
 # - Disable the Apache Solr Drupal modules; the Solr server is down, and
 #   the attachment search they add breaks the Find Anything search
+# - NYSS #3598 - 'delete contacts permanently' is now defined by the
+#   gov.nysenate.contact extension instead of the nyss_civihooks Drupal
+#   module; reset role perms so existing grants move to module 'civicrm'
+# - 'administer district' is now defined by the gov.nysenate.dao
+#   extension instead of the nyss_civihooks Drupal module (same role reset)
+# - Enable the FormBuilder (org.civicrm.afform_admin) extension
 #
 # Project: BluebirdCRM
 # Authors: Nate Frank
@@ -33,6 +39,7 @@ clearCache=$script_dir/clearCache.sh
 readConfig=$script_dir/readConfig.sh
 execSql=$script_dir/execSql.sh
 manageSolrConfig=$script_dir/manageSolrConfig.sh
+resetRoles=$script_dir/resetRolePerms.sh
 
 . $script_dir/defaults.sh
 
@@ -78,6 +85,13 @@ if [ "$web_integration_db" ]; then
 else
   echo "$prog: website.local.db.name is not set for $instance; skipping the archive table update" >&2
 fi
+
+## enable the FormBuilder extension (also enables its dependency, Form Core)
+echo "$prog: enabling the FormBuilder extension"
+$cv $instance ext:enable org.civicrm.afform_admin
+
+## reset role perms; 'delete contacts permanently' and 'administer district' grants move to module civicrm -- NYSS #3598
+$resetRoles $instance
 
 ## clear cache again
 $clearCache $instance

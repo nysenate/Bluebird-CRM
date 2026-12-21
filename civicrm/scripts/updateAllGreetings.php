@@ -42,9 +42,10 @@ function run() {
   }
 
   //temporarily disable watchdog
-  drupal_script_init();
+  uf_script_init();
   $watchdogDisabled = FALSE;
-  if (module_exists('dblog')) {
+  // In preparation for BLUEBIRD 4.0: dblog is a Drupal module; nothing to disable on Standalone
+  if (!is_standalone() && module_exists('dblog')) {
     module_disable(['dblog']);
     $watchdogDisabled = TRUE;
   }
