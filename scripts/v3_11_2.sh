@@ -23,6 +23,7 @@
 #   module; reset role perms so existing grants move to module 'civicrm'
 # - 'administer district' is now defined by the gov.nysenate.dao
 #   extension instead of the nyss_civihooks Drupal module (same role reset)
+# - Enable the FormBuilder (org.civicrm.afform_admin) extension
 #
 # Project: BluebirdCRM
 # Authors: Nate Frank
@@ -84,6 +85,10 @@ if [ "$web_integration_db" ]; then
 else
   echo "$prog: website.local.db.name is not set for $instance; skipping the archive table update" >&2
 fi
+
+## enable the FormBuilder extension (also enables its dependency, Form Core)
+echo "$prog: enabling the FormBuilder extension"
+$cv $instance ext:enable org.civicrm.afform_admin
 
 ## reset role perms; 'delete contacts permanently' and 'administer district' grants move to module civicrm -- NYSS #3598
 $resetRoles $instance
