@@ -75,12 +75,6 @@ function resources_civicrm_coreResourceList(&$list, $region) {
     'maxImageWidth' => 600,
     'maxImageHeight' => 2048,
   ];
-
-  //add special non-Admin css file
-  $isAdmin = CRM_Core_Permission::check('administer CiviCRM');
-  if (empty($isAdmin) && !CRM_NYSS_BAO_NYSS::isPublicUrl()) {
-    CRM_Core_Resources::singleton()->addStyleFile(E::LONG_NAME, 'css/nonAdmin.css');
-  }
 }
 
 function resources_civicrm_alterTemplateFile($formName, &$form, $context, &$tplName) {
