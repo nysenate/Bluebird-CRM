@@ -17,8 +17,6 @@ if (!$optList) {
   exit(1);
 }
 
-drupal_script_init();
-
 require_once 'CRM/Core/Config.php';
 $config = CRM_Core_Config::singleton();
 //CRM_Core_Error::debug('config',$config);

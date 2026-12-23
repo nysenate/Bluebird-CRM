@@ -1,7 +1,7 @@
 <?php
 
 require_once 'deceased.civix.php';
-use CRM_Deceased_ExtensionUtil as E;
+use CRM_NYSS_Deceased_ExtensionUtil as E;
 
 /**
  * Implements hook_civicrm_config().

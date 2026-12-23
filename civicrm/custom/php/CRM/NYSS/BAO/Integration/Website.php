@@ -10,6 +10,79 @@
 
 class CRM_NYSS_BAO_Integration_Website
 {
+  /**
+   * Contact Source (custom_60) option name for contacts created for
+   * logged-in website users.
+   *
+   * @see civicrm/custom/ext/gov.nysenate.webintegration/managed/OptionValue_contact_source_website.mgd.php
+   */
+  const SOURCE_ACCOUNT = 'website_account';
+
+  /**
+   * Contact Source (custom_60) option name for contacts created from
+   * anonymous submissions.
+   *
+   * @see civicrm/custom/ext/gov.nysenate.webintegration/managed/OptionValue_contact_source_website.mgd.php
+   */
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  const SOURCE_ANONYMOUS = 'website_anonymous';
+
+  /**
+   * createContact() / matchContact() param key for a Contact Source option
+   * name that replaces SOURCE_ACCOUNT, e.g. SOURCE_ANONYMOUS.
+   */
+  const CONTACT_SOURCE_OVERRIDE_KEY = 'contact_source_override';
+
+  /**
+   * Contact Source (custom_60) option names of contacts created by the
+   * website integration.
+   *
+   * @see civicrm/custom/ext/gov.nysenate.webintegration/managed/OptionValue_contact_source_website.mgd.php
+   */
+  const WEBSITE_CONTACT_SOURCES = [
+    self::SOURCE_ACCOUNT,
+    self::SOURCE_ANONYMOUS,
+  ];
+
+  /**
+   * Values for the status column of the archive and archive_error tables.
+   * // NYSS #18128
+   */
+  const ARCHIVE_STATUS_PROCESSED = 'processed';
+  const ARCHIVE_STATUS_DROPPED = 'dropped';
+  const ARCHIVE_STATUS_ERROR = 'error';
+
+  /**
+   * Size of the message column of the archive and archive_error tables.
+   */
+  const ARCHIVE_MESSAGE_LENGTH = 255;
+
+  /**
+   * @var string[] Contact Source values already looked up, keyed by option
+   *   name. See getContactSourceValue().
+   */
+  private static array $contact_source_values = [];
+
+  /**
+   * Returns the stored value (what goes in custom_60) of a Contact Source
+   * option, given its name. Uses static caching to avoid duplicate db queries.
+   *
+   * @param string $name option name, e.g. self::SOURCE_ACCOUNT
+   *
+   * @return string
+   * @throws \CRM_Core_Exception if there is no such option
+   */
+  public static function getContactSourceValue(string $name): string {
+    if (!isset(self::$contact_source_values[$name])) {
+      $value = CRM_Core_PseudoConstant::getKey('CRM_Contact_BAO_Contact', 'custom_60', $name);
+      if ($value === FALSE || $value === NULL) {
+        throw new CRM_Core_Exception("Contact Source option '{$name}' not found");
+      }
+      self::$contact_source_values[$name] = (string) $value;
+    }
+    return self::$contact_source_values[$name];
+  }
+
   /*
    * given a website user Id, conduct a lookup to get the contact Id
    * if none, return empty
@@ -191,8 +264,20 @@ class CRM_NYSS_BAO_Integration_Website
    */
   static function createContact($params)
   {
-    $params['custom_60'] = 'Website Account';
+    // Contact Source: anonymous submissions pass their own option name (NYSS #18128)
+    $params['custom_60'] = self::getContactSourceValue($params[self::CONTACT_SOURCE_OVERRIDE_KEY] ?? self::SOURCE_ACCOUNT);
+    // unset to avoid setting an unwanted value in civicrm_api3() call below
+    unset($params[self::CONTACT_SOURCE_OVERRIDE_KEY]);
     $params['contact_type'] = 'Individual';
+    // phone is only sent for anonymous submissions (NYSS #18128)
+    if (!empty($params['phone'])) {
+      $params['api.phone.create'] = [
+        'phone' => $params['phone'],
+        'location_type_id' => 1,
+        'phone_type_id' => 1,
+      ];
+    }
+    unset($params['phone']);
     $params['api.address.create'] = [
       'street_address' => $params['street_address'],
       'supplemental_addresss_1' => $params['supplemental_addresss_1'],
@@ -1129,25 +1214,33 @@ class CRM_NYSS_BAO_Integration_Website
    * get the four types of website tagset tags
    * return hierarchal array by tagset
    */
-  static function getTags($cid)
-  {
-    $parentNames = CRM_Core_BAO_Tag::getTagSet('civicrm_contact');
-    //CRM_Core_Error::debug_var('$parentNames', $parentNames);
-
-    $tags = [
-      'Website Bills' =>
-        CRM_Core_BAO_EntityTag::getChildEntityTagDetails(array_search('Website Bills', $parentNames), $cid),
-      'Website Committees' =>
-        CRM_Core_BAO_EntityTag::getChildEntityTagDetails(array_search('Website Committees', $parentNames), $cid),
-      'Website Issues' =>
-        CRM_Core_BAO_EntityTag::getChildEntityTagDetails(array_search('Website Issues', $parentNames), $cid),
-      'Website Petitions' =>
-        CRM_Core_BAO_EntityTag::getChildEntityTagDetails(array_search('Website Petitions', $parentNames), $cid),
+  static function getTags($cid): array {
+    $tagsetNames = [
+      'Website Bills',
+      'Website Committees',
+      'Website Issues',
+      'Website Petitions',
     ];
+    $tags = array_fill_keys($tagsetNames, []);
 
-    //CRM_Core_Error::debug_var('$tags', $tags);
+    $entityTags = \Civi\Api4\EntityTag::get(FALSE)
+      ->addSelect('tag_id', 'tag_id.name', 'tag_id.description', 'tag_id.parent_id.name')
+      ->addWhere('entity_id', '=', $cid)
+      ->addWhere('entity_table', '=', 'civicrm_contact')
+      ->addWhere('tag_id.parent_id.name', 'IN', $tagsetNames)
+      ->addWhere('tag_id.parent_id.is_tagset', '=', TRUE)
+      ->execute();
+
+    foreach ($entityTags as $entityTag) {
+      $tags[$entityTag['tag_id.parent_id.name']][$entityTag['tag_id']] = [
+        'id' => $entityTag['tag_id'],
+        'name' => $entityTag['tag_id.name'],
+        'description' => $entityTag['tag_id.description'],
+      ];
+    }
+
     return $tags;
-  } //getTags()
+  }
 
 
   /*
@@ -1282,8 +1375,12 @@ class CRM_NYSS_BAO_Integration_Website
 
   /*
    * archive the accumulator record and then delete from accumulator
+   *
+   * $status (one of the ARCHIVE_STATUS_* constants) and $message are stored in
+   * the archive table's status and message columns. When $status is NULL,
+   * neither column is written.
    */
-  static function archiveRecord($db, $row, ?CRM_NYSS_BAO_Integration_WebsiteEventInterface $event_type = null, $params = null, $success = true)
+  static function archiveRecord($db, $row, ?CRM_NYSS_BAO_Integration_WebsiteEventInterface $event_type = null, $params = null, $success = true, ?string $status = null, ?string $message = null)
   {
     //CRM_Core_Error::debug_var('archiveRecord $event_type', $event_type);
     //CRM_Core_Error::debug_var('archiveRecord $row', $row);
@@ -1314,6 +1411,10 @@ class CRM_NYSS_BAO_Integration_Website
       }
     }
     $fields[] = 'archive_date';
+    if ($status !== null) {
+      $fields[] = 'status';
+      $fields[] = 'message';
+    }
     $fieldList = implode(', ', $fields);
     //CRM_Core_Error::debug_var('archiveRecord $fields', $fields);
 
@@ -1333,6 +1434,13 @@ class CRM_NYSS_BAO_Integration_Website
 
     //add date stamp
     $data[] = "'" . $date . "'";
+
+    //add status and message
+    if ($status !== null) {
+      $data[] = "'" . CRM_Core_DAO::escapeString($status) . "'";
+      $data[] = ($message === null) ? 'NULL'
+        : "'" . CRM_Core_DAO::escapeString(mb_substr($message, 0, self::ARCHIVE_MESSAGE_LENGTH)) . "'";
+    }
 
     $dataList = implode(",", $data);
     //CRM_Core_Error::debug_var('archiveRecord $data', $data);
@@ -1407,11 +1515,13 @@ class CRM_NYSS_BAO_Integration_Website
     //source field sql
     $source = CRM_Utils_Type::escape($_REQUEST['source'], 'String', false);
     $sourceSql = '';
+    $websiteSourceValues = array_map([self::class, 'getContactSourceValue'], self::WEBSITE_CONTACT_SOURCES);
+    $websiteSources = implode(', ', array_map(fn($value) => "'" . CRM_Core_DAO::escapeString($value) . "'", $websiteSourceValues));
     if ($source == 'Website') {
-      $sourceSql = "AND contact_source_60 = 'Website Account'";
+      $sourceSql = "AND contact_source_60 IN ({$websiteSources})";
     }
     elseif ($source == 'Bluebird') {
-      $sourceSql = "AND (contact_source_60 != 'Website Account' OR contact_source_60 IS NULL)";
+      $sourceSql = "AND (contact_source_60 NOT IN ({$websiteSources}) OR contact_source_60 IS NULL)";
     }
 
     //date fields sql
@@ -1504,7 +1614,7 @@ class CRM_NYSS_BAO_Integration_Website
         'email' => $dao->email,
         'address' => $dao->street_address,
         'city' => $dao->city,
-        'source' => ($dao->contact_source_60 == 'Website Account') ? 'Website' : 'Bluebird'
+        'source' => in_array($dao->contact_source_60, $websiteSourceValues, TRUE) ? 'Website' : 'Bluebird'
       ];
     }
     //CRM_Core_Error::debug_var('getActivityStream $activity', $activity);

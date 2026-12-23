@@ -5,7 +5,7 @@ declare(strict_types = 1);
 require_once 'nyss_print_export.civix.php';
 // phpcs:enable
 
-use CRM_NyssPrintExport_ExtensionUtil as E;
+use CRM_NYSS_PrintExport_ExtensionUtil as E;
 
 if (!defined('NYSS_PRINT_EXPORT_REPORT')) {
     define('NYSS_PRINT_EXPORT_REPORT', 1000);

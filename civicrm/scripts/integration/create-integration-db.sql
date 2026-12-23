@@ -56,7 +56,9 @@ CREATE TABLE `accumulator` (
 DROP TABLE IF EXISTS `archive`;
 CREATE TABLE `archive` AS SELECT * FROM accumulator;
 ALTER TABLE `archive`
-    ADD COLUMN `archive_date` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT 'Timestamp archived';
+    ADD COLUMN `archive_date` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT 'Timestamp archived',
+    ADD COLUMN `status` VARCHAR(16) DEFAULT NULL COMMENT 'What process.php did with the event: processed, dropped or error',
+    ADD COLUMN `message` VARCHAR(255) DEFAULT NULL COMMENT 'Reason the event was archived';
 
 --
 -- Table structure for table `archive_error`

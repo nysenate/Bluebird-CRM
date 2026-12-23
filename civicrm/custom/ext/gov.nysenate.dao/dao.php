@@ -29,6 +29,16 @@ function dao_civicrm_enable() {
   _dao_civix_civicrm_enable();
 }
 
+/**
+ * Implements hook_civicrm_permission().
+ */
+function dao_civicrm_permission(&$permissions) {
+  $permissions['administer district'] = [
+    'label' => CRM_NYSS_DAO_ExtensionUtil::ts('Bluebird: Access District Admin Tasks'),
+    'description' => CRM_NYSS_DAO_ExtensionUtil::ts('Access Import/Export Mappings and Merge Tags, and show the Manage Users menu link.'),
+  ];
+}
+
 function dao_civicrm_entityTypes(&$entityTypes) {
   $entityTypes['Contact']['fields_callback'][] = function($class, &$fields) {
     $fields['do_not_trade']['title'] = 'Undeliverable: Do Not Mail';//4766

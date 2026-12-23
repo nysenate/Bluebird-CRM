@@ -360,69 +360,7 @@ class CRM_Utils_SAGE
     }
     return $ret;
   }
-
-
-  /**
-  * Performs a bluebird lookup by point and assigns district information to {$values}
-  *
-  * @deprecated SAGE has removed support for district assignment by point
-  *
-  * @param array &$values Array representing address/geocode/district values.
-  * @param boolean $overwrite_districts  If true, districts will be written by default to {$values}.
-  * @return boolean if response validated successfully, false otherwise.
-  */
-  public static function lookupFromPoint(&$values, $overwrite_districts=true): bool {
-    $url = '/district/bluebird';
-    $params = [
-        'lat' => $values['geo_code_1'] ?? "",
-        'lon' => $values['geo_code_2'] ?? "",
-      ];
-    $xml = self::callSAGE($url, $params);
-    $ret = self::validateResponse($xml);
-    CRM_Core_Error::backtrace(__FUNCTION__, TRUE);
-    if ($ret) {
-      self::storeDistricts($values, $xml, $overwrite_districts);
-    }
-    else {
-      $params = json_encode($params);
-      self::warn("Lookup has failed.", [$params]);
-    }
-    return $ret;
-  }
-
-
-  /**
-   * Performs a bluebird lookup by point and assigns district information to
-   * {$rows}.
-   *
-   * @deprecated SAGE has removed support for batch district assignment by point.
-   *
-   * @param array   &$rows An array of rows that each contain an array point
-   *   columms.
-   * @param boolean $overwrite_districts If true, districts will be written by
-   *   default to {$rows}.
-   *
-   * @return bool
-   */
-  public static function batchLookupFromPoint(array &$rows, $overwrite_districts=true): bool {
-    $points = self::getPointsFromRows($rows);
-
-    $url = '/district/assign/batch';
-    $batchXml = self::callSAGEPost($url, [], json_encode($points));
-    $ret = ($batchXml instanceof SimpleXMLElement) && ($batchXml->total == count($points));
-
-    if ($ret) {
-      for ($i = 0; $i < $batchXml->results->results->count(); $i++) {
-        $xml = $batchXml->results->results[$i];
-        if (self::validateResponse($xml) && $xml->districtAssigned == 'true') {
-          self::storeDistricts($rows[$i], $xml, $overwrite_districts);
-        }
-      }
-    }
-
-    return $ret;
-  }
-
+  
   /**
   * Performs a bluebird lookup by address and assigns geocode and district information to {$values}.
   *

@@ -1,6 +1,6 @@
 <?php
 
-use CRM_NyssPrintExport_ExtensionUtil as E;
+use CRM_NYSS_PrintExport_ExtensionUtil as E;
 use GuzzleHttp\Psr7\Response;
 
 /**

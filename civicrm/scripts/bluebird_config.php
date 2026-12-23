@@ -207,7 +207,7 @@ function get_bluebird_instance_config($instance = null, $filename = null)
 ** provide instance group, use that.  Otherwise, attempt to locate the
 ** key in the 'globals' group.
 */
-function get_key_value($ini, $instance, $keyname)
+function get_bluebird_key_value($ini, $instance, $keyname)
 {
   if (isset($ini['instance:'.$instance][$keyname])) {
     return $ini['instance:'.$instance][$keyname];
@@ -218,7 +218,7 @@ function get_key_value($ini, $instance, $keyname)
   else {
     return false;
   }
-} // get_key_value()
+} // get_bluebird_key_value()
 
 
 /*
@@ -238,3 +238,20 @@ function get_config_value($cfgset, $key, $defval)
     return null;
   }
 } // get_config_value()
+
+/**
+ * Returns a list of instances in the Bluebird config. Instances are
+ * identified by finding ini sections starting with "instance:".
+ * Only the short names are returned, eg. sd99.
+ * @param array $bbini parsed Bluebird Config INI file
+ * @return array list of shortnames (sans instance:), eg: sd99.
+ */
+function get_config_instance_list(array $bbini): array {
+    $instances = [];
+    foreach(array_keys($bbini) as $section) {
+        if (str_starts_with((string)$section, 'instance:')) {
+            $instances[] = substr($section, strlen('instance:'));
+        }
+    }
+    return $instances;
+}

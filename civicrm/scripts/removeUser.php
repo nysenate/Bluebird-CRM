@@ -43,7 +43,6 @@ class CRM_removeUser
     $bbcfg = get_bluebird_instance_config($optlist['site']);
     //bbscript_log(LL::TRACE, "bbcfg", $bbcfg);
 
-    $civicrm_root = $bbcfg['drupal.rootdir'].'/sites/all/modules/civicrm';
     $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 
     // Initialize CiviCRM

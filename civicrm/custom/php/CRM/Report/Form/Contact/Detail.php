@@ -880,6 +880,8 @@ HERESQL;
     }
 
     $this->doTemplateAssignment($rows);
+    //NYSS 4619 row count for the 10k limit in endPostProcess()
+    $this->set('_contactSelectedCount', count($this->_contactSelected));
     $this->endPostProcess();
   }
 

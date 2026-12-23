@@ -50,9 +50,7 @@ class CRM_Integration_Fix10607
     $bbcfg = $params['bbcfg'] = get_bluebird_instance_config($optlist['site']);
     bbscript_log(LL::DEBUG, 'Bluebird config:', $bbcfg);
 
-    $civicrm_root = $bbcfg['drupal.rootdir'].'/sites/all/modules/civicrm';
-    $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
-    if (!CRM_Utils_System::loadBootstrap(array(), false, false, $civicrm_root)) {
+    if (!uf_bootstrap()) {
       CRM_Core_Error::debug_log_message('Failed to bootstrap CMS.');
       return false;
     }

@@ -12,6 +12,13 @@ class CRM_NYSS_BAO_Integration_SenateDistrict {
    */
   protected string $shortname; // Senator last name
 
+  /**
+   * @var bool whether this district's Bluebird instance accepts anonymous
+   * website form submissions (website.allow_anonymous in bluebird.cfg).
+   */
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  protected bool $allows_anonymous = FALSE;
+
   public function __construct(int $number, string $shortname) {
     $this->number = $number;
     $this->shortname = $shortname;
@@ -33,6 +40,17 @@ class CRM_NYSS_BAO_Integration_SenateDistrict {
 
   public function setShortname(string $shortname): CRM_NYSS_BAO_Integration_SenateDistrict {
     $this->shortname = $shortname;
+    return $this;
+  }
+
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  public function getAllowsAnonymous(): bool {
+    return $this->allows_anonymous;
+  }
+
+  #[CRM_NYSS_Attribute_IssueRef('18128')]
+  public function setAllowsAnonymous(bool $allows_anonymous): CRM_NYSS_BAO_Integration_SenateDistrict {
+    $this->allows_anonymous = $allows_anonymous;
     return $this;
   }
 

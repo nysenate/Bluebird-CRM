@@ -527,9 +527,7 @@ HELP;
 
     $this->bbcfg = get_bluebird_instance_config($this->user_opts['site']);
 
-    $civicrm_root = $this->bbcfg['drupal.rootdir'] . '/sites/all/modules/civicrm';
-    $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
-    if (!CRM_Utils_System::loadBootstrap([], FALSE, FALSE, $civicrm_root)) {
+    if (!uf_bootstrap()) {
       CRM_Core_Error::debug_log_message('Failed to bootstrap CMS from CRM_NYSS_Scripts_ManageLegacyWebsiteSurveys.');
       throw new Exception('Failed to bootstrap CMS from CRM_NYSS_Scripts_ManageLegacyWebsiteSurveys');
     }

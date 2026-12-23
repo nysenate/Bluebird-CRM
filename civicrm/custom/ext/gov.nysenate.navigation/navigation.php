@@ -9,10 +9,15 @@ require_once 'navigation.civix.php';
  */
 function navigation_civicrm_config(&$config) {
   _navigation_civix_civicrm_config($config);
+}
 
-  if (!CRM_NYSS_BAO_NYSS::isPublicUrl()) {
-    CRM_Core_Resources::singleton()->addScriptFile('gov.nysenate.navigation', 'js/navigation.js');
-    CRM_Core_Resources::singleton()->addStyleFile('gov.nysenate.navigation', 'css/navigation.css');
+/**
+ * Implements hook_civicrm_coreResourceList().
+ */
+function navigation_civicrm_coreResourceList(&$list, $region) {
+  // navigation.css only needed when core loads crm.menubar.js
+  if (in_array('js/crm.menubar.js', $list, TRUE)) {
+    Civi::resources()->addStyleFile('gov.nysenate.navigation', 'css/navigation.css');
   }
 }
 
@@ -59,6 +64,7 @@ function navigation_civicrm_navigationMenu(&$params) {
       'name' => 'Home',
       'url' => 'civicrm/dashboard?reset=1',
       'icon' => 'fa-home crm-i',
+      'attr' => ['title' => 'Bluebird Home'],
       'permission' => 'access CiviCRM',
       'operator' => 'AND',
       'separator' => 0,

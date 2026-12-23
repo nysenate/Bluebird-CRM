@@ -11,16 +11,6 @@ use CRM_NYSS_Contact_ExtensionUtil as E;
 function contact_civicrm_config(&$config) {
   _contact_civix_civicrm_config($config);
 
-  $session = CRM_Core_Session::singleton();
-
-  //NYSS JobID handling
-  $jobID = $session->get('jobID');
-  if ($jobID) {
-    CRM_Core_DAO::executeQuery('SET @jobID = %1',
-      [1 => [$jobID, 'String']]
-    );
-  }
-
   //prevent multiple calls
   if (isset(Civi::$statics[__FUNCTION__])) { return; }
   Civi::$statics[__FUNCTION__] = 1;
@@ -45,6 +35,17 @@ function contact_civicrm_install() {
  */
 function contact_civicrm_enable() {
   _contact_civix_civicrm_enable();
+}
+
+/**
+ * Implements hook_civicrm_permission().
+ */
+#[CRM_NYSS_Attribute_IssueRef('3598')]
+function contact_civicrm_permission(&$permissions) {
+  $permissions['delete contacts permanently'] = [
+    'label' => E::ts('Bluebird: Permanently Delete Contacts'),
+    'description' => E::ts('Show the "Delete Permanently" actions for contacts in the trash.'),
+  ];
 }
 
 function contact_civicrm_pageRun(&$page) {
@@ -910,7 +911,7 @@ function contact_civicrm_searchColumns($objectName, &$headers, &$rows, &$selecto
   }
 
   // NYSS #17730 - show nickname on advanced search (this is dependent on a customization in CRM_Contact_Selector)
-  if (get_class($selector) === 'CRM_Contact_Selector_Controller' && sizeof($rows ?? []) && array_key_exists('nick_name',reset($rows))) {
+  if ($selector instanceof CRM_Contact_Selector_Controller && !empty($rows) && array_key_exists('nick_name', reset($rows))) {
       foreach ($rows as &$row) {
           if (!empty($row['nick_name'])) {
               CRM_NYSS_Contact_Utils::showNickName($row['sort_name'], $row['nick_name'] ?? '');

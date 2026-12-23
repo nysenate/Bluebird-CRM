@@ -63,7 +63,6 @@ class CRM_migrateContacts {
     $bbcfg_source = get_bluebird_instance_config($optlist['site']);
     bbscript_log(LL::TRACE, '$bbcfg_source', $bbcfg_source);
 
-    $civicrm_root = $bbcfg_source['drupal.rootdir'].'/sites/all/modules/civicrm';
     $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 
     $source = [

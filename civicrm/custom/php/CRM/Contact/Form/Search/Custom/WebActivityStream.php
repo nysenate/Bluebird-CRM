@@ -33,6 +33,7 @@ class CRM_Contact_Form_Search_Custom_WebActivityStream
       'Direct Message' => ts('Direct Message'),
       'Context Message' => ts('Context Message'),
       'Survey' => ts('Survey'),
+      'Contact Form' => ts('Contact Form'),
       'Petition' => ts('Petition'),
       'Account' => ts('Account'),
       'Profile' => ts('Profile'),

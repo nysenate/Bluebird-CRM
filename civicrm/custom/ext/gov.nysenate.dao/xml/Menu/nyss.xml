@@ -5,16 +5,7 @@
     <title>Case Dashlet</title>
     <page_callback>CRM_Dashlet_Page_MyCases</page_callback>
   </item>
-  <item>
-    <path>civicrm/dashlet/twitter</path>
-    <title>Twitter</title>
-    <page_callback>CRM_Dashlet_Page_Twitter</page_callback>
-  </item>
-  <item>
-    <path>civicrm/dashlet/news</path>
-    <title>Bluebird News</title>
-    <page_callback>CRM_Dashlet_Page_News</page_callback>
-  </item>
+
   <item>
     <path>civicrm/dashlet/allCases</path>
     <title>All Cases Dashlet</title>
@@ -58,14 +49,6 @@
     <weight>600</weight>
     <component>CiviMail</component>
   </item>
-
-  <!--NYSS 6957-->
-  <item>
-    <path>civicrm/NYSS/AJAX/Mailing</path>
-    <page_callback>CRM_NYSS_AJAX_Mailing::checkTest</page_callback>
-    <access_arguments>access CiviCRM</access_arguments>
-  </item>
-
 
   <!--JIRA 7734-->
   <item>
@@ -125,18 +108,6 @@
     <access_arguments>export print production files</access_arguments>
   </item>
 
-  <!--Retrieve tab counts via ajax-->
-  <item>
-    <path>civicrm/ajax/count/changelog</path>
-    <page_callback>CRM_NYSS_BAO_Log::getTabCount</page_callback>
-    <access_arguments>access CiviCRM</access_arguments>
-  </item>
-  <item>
-    <path>civicrm/ajax/count/activity</path>
-    <page_callback>CRM_NYSS_BAO_Activity::getTabCount</page_callback>
-    <access_arguments>access CiviCRM</access_arguments>
-  </item>
-
   <!--3331-->
   <item>
     <path>civicrm/file/delete</path>
@@ -153,13 +124,6 @@
   <item>
     <path>civicrm/ajax/contactmailing</path>
     <page_callback>CRM_Mailing_Page_AJAX::getContactMailings</page_callback>
-    <access_arguments>access CiviCRM</access_arguments>
-  </item>
-
-  <!--5340-->
-  <item>
-    <path>civicrm/ajax/getallcases</path>
-    <page_callback>CRM_NYSS_AJAX_Case::getAllCases</page_callback>
     <access_arguments>access CiviCRM</access_arguments>
   </item>
 

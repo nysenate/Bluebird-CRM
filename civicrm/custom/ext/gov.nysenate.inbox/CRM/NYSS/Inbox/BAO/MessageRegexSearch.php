@@ -49,7 +49,7 @@ class CRM_NYSS_Inbox_BAO_MessageRegexSearch {
    */
   protected mixed $on_match = null; // callable
 
-  public function __construct(string $type, string $regex, string $subject, int $flags, float $score, callable $on_match = null) {
+  public function __construct(string $type, string $regex, string $subject, int $flags, float $score, ?callable $on_match = null) {
     $this->type = $type;
     $this->regex = $regex;
     $this->subject = $subject;
@@ -60,7 +60,7 @@ class CRM_NYSS_Inbox_BAO_MessageRegexSearch {
   }
 
   /** Factory method that also does the searching */
-  public static function search(string $type, string $regex, string $subject, int $flags, float $score, callable $on_match = null): static {
+  public static function search(string $type, string $regex, string $subject, int $flags, float $score, ?callable $on_match = null): static {
     $me = new static($type, $regex, $subject, $flags, $score, $on_match);
     $me->execute($subject);
     return $me;

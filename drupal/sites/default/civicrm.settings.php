@@ -104,6 +104,8 @@ define('SEP', "");
 
 // There are various symlinks in the build, so path/URL-detection doesn't always work. Be explicit.
 $civicrm_paths['civicrm.root']['url'] = CIVICRM_UF_BASEURL . 'sites/all/modules/civicrm';
+// Lets CLI scripts bootstrap the CMS without passing the path to CRM_Utils_System::loadBootstrap().
+$civicrm_paths['cms.root']['path'] = $drupalroot;
 // [civicrm.files] lives in the instance data dir (the parent of templates_c),
 // which is resolved through a symlink
 $civicrm_paths['civicrm.files']['url'] = "/data/$datadirname/civicrm/";
@@ -328,6 +330,10 @@ $prefs['errorhandler_endpoints'] = get_config_value($bbcfg, 'errorhandler.endpoi
 $prefs['errorhandler_slack_url'] = get_config_value($bbcfg, 'errorhandler.slack.url', 'https://hooks.slack.com/');
 $prefs['errorhandler_slack_channel'] = get_config_value($bbcfg, 'errorhandler.slack.channel', 'civicrm-notices');
 $prefs['errorhandler_slack_title'] = get_config_value($bbcfg, 'errorhandler.slack.title', 'Notice from CRM');
+
+// Webintegration extension settings
+// website form_ids that are contact forms (comma-separated) - NYSS #18128
+$prefs['webintegration_contact_form_ids'] = get_config_value($bbcfg, 'website.contact_form_ids', 'senator_contact_webform');
 
 // Mosaico extension settings
 $prefs['mosaico_custom_templates_dir'] = "$approot/civicrm/custom/mosaico";
